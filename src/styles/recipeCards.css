@@ -161,6 +161,10 @@
 }
 .chip-sale { background: var(--wine); }
 .chip-sucre { background: var(--plum); }
+/* Thème sombre : texte plus lisible (contraste d'au moins 4,5). */
+[data-theme="dark"] .chip-sucre { background: #7a5689; }
+[data-theme="dark"] .chip-sale { background: #a34a50; }
+[data-theme="dark"] .carbs-badge { color: var(--gold-light); }
 
 .nutri-badge {
   width: 20px; height: 20px; border-radius: 50%;

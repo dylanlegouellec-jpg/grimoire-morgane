@@ -531,8 +531,6 @@ export const CODE_DOCS: Record<string, string> = {
     "Les règles pour déplacer un plat vers un autre jour ou un autre moment, par glisser-déposer ou par le menu « Déplacer… ».",
   "src/components/planning/PlanningView.tsx":
     "L'onglet Plan : une semaine à la fois, un bloc par jour, chaque repas relié à une recette. Bascule entre le plan du foyer et le plan personnel, bouton « + » et envoi vers les courses.",
-  "src/components/planning/index.ts":
-    "Le point d'entrée du dossier : il ré-exporte les composants du plan.",
 
   /* --- Composants : courses -------------------------------------------- */
   "src/components/shopping/RecipePickerModal.tsx":
@@ -545,16 +543,12 @@ export const CODE_DOCS: Record<string, string> = {
     "L'onglet Courses : barre d'ajout d'article, rayons, articles achetés repliables, listes du foyer ou personnelles.",
   "src/components/shopping/SwipeFlourish.tsx":
     "Un ornement qu'on fait glisser du doigt horizontalement, avec un retour élastique.",
-  "src/components/shopping/index.ts":
-    "Le point d'entrée du dossier : il ré-exporte les composants des courses.",
 
   /* --- Composants : frigo ----------------------------------------------- */
   "src/components/fridge/FridgeView.tsx":
     "L'onglet Mon Frigo : les ingrédients que tu as, les recettes réalisables ou presque (avec ce qui manque) et les basiques.",
   "src/components/fridge/pantryUtils.ts":
     "Nettoie et classe les ingrédients du frigo : normalisation des noms, catégories, options proposées, ingrédients manquants d'une recette.",
-  "src/components/fridge/index.ts":
-    "Le point d'entrée du dossier : il ré-exporte les composants du frigo.",
 
   /* --- Composants : partagés --------------------------------------------- */
   "src/components/common/AccessibilitySettingsModal.tsx":
@@ -597,8 +591,6 @@ export const CODE_DOCS: Record<string, string> = {
     "La modification du profil : prénom, nom, surnom et photo.",
   "src/components/common/QuantitySheet.tsx":
     "La feuille de saisie de la quantité d'un article de courses (un champ et des boutons), qui remplace l'ancienne molette.",
-  "src/components/common/QuantityWheelModal.tsx":
-    "Une modale à molette pour choisir une quantité, sans le geste « tirer pour fermer » qui gênerait la molette.",
   "src/components/common/RecipeLinkImportModal.tsx":
     "L'import d'une recette depuis un lien Instagram ou TikTok : affiche la légende récupérée, à recopier dans une nouvelle recette.",
   "src/components/common/RecipeOptionsModal.tsx":
@@ -641,8 +633,6 @@ export const CODE_DOCS: Record<string, string> = {
     "Demande quoi faire d'un changement non enregistré : enregistrer, abandonner ou continuer à modifier.",
   "src/components/common/WheelPickerModal.tsx":
     "Un sélecteur à roues générique façon iOS, avec un bouton Enregistrer.",
-  "src/components/common/index.ts":
-    "Le point d'entrée du dossier : il ré-exporte les composants partagés pour les importer depuis un seul chemin.",
   "src/components/common/language.ts":
     "La liste des langues proposées dans les Réglages.",
   "src/components/common/pressDuration.ts":
@@ -701,6 +691,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Ajoute l'unité des portions d'une recette (recipes.servings_unit, ex. « cookies » ; vide = personnes) et les unités d'ingrédients du foyer (app_state.units).",
   "supabase/migrations/20261223160000_deleted_recipes_trash.sql":
     "Crée la corbeille : la base y copie toute recette supprimée, et permet de la remettre dans le grimoire.",
+  "supabase/migrations/20261223220000_private_storage_listing_and_personal_lists.sql":
+    "Empêche un visiteur de lister les photos et les identifiants des foyers, et réserve les listes de courses personnelles à leur propriétaire.",
   "scripts/countLoc.ts":
     "Compte les lignes de code de src/ au moment du build, pour le chiffre « lignes de code » du Panneau de Diagnostics.",
   "scripts/buildInfo.ts":

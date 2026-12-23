@@ -97,8 +97,23 @@ async function fetchCaptionViaTikTokOEmbed(url: string): Promise<CaptionMeta> {
   return { description: data.title, title: "", image: data.thumbnail_url || "" };
 }
 
+// Suit les redirections une par une en revérifiant l'adresse : un lien
+// instagram.com qui redirige ailleurs ne doit pas nous faire ouvrir
+// n'importe quel site depuis le serveur.
+async function fetchAllowed(url: string, options: RequestInit): Promise<Response> {
+  let current = url;
+  for (let hop = 0; hop < 5; hop++) {
+    if (!isAllowedUrl(current)) throw new Error("Redirection hors Instagram/TikTok refusée");
+    const res = await fetchWithTimeout(current, { ...options, redirect: "manual" }, FETCH_TIMEOUT_MS);
+    const next = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (!next) return res;
+    current = new URL(next, current).toString();
+  }
+  throw new Error("Trop de redirections");
+}
+
 async function fetchCaptionViaScraping(url: string): Promise<CaptionMeta> {
-  const res = await fetchWithTimeout(
+  const res = await fetchAllowed(
     url,
     {
       headers: {
@@ -108,8 +123,7 @@ async function fetchCaptionViaScraping(url: string): Promise<CaptionMeta> {
           "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
         "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
       },
-    },
-    FETCH_TIMEOUT_MS
+    }
   );
   if (!res.ok) throw new Error(`Page inaccessible (${res.status})`);
   const html = await res.text();

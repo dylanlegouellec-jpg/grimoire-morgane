@@ -29,7 +29,7 @@ const check = (ok, message) => {
   if (!ok) failures.push(message);
 };
 
-const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], { stdio: "ignore" });
+const server = spawn("node", ["node_modules/vite/bin/vite.js", "preview", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], { stdio: "ignore" });
 const stop = () => server.kill();
 process.on("exit", stop);
 

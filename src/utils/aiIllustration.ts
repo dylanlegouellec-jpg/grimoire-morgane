@@ -1,16 +1,10 @@
 /* ------------------------------------------------------------------ */
 /*  GÉNÉRATION D'ILLUSTRATION PAR IA                                   */
 /*                                                                      */
-/*  Aucune clé d'API ne doit jamais être exposée depuis le navigateur  */
-/*  (elle serait visible dans le code source de l'app). Cette fonction */
-/*  appelle donc un endpoint côté serveur — par exemple une Vercel     */
-/*  Serverless Function (fichier api/generate-illustration.js à créer  */
-/*  toi-même) qui relaie la requête vers le service d'IA de ton choix  */
-/*  (OpenAI Images, Stability AI, etc.) et renvoie { imageUrl }.       */
-/*                                                                      */
-/*  Tant que cet endpoint n'existe pas, l'appel échoue proprement et   */
-/*  RecipeOptionsModal affiche un message d'erreur — l'app ne casse    */
-/*  jamais, elle se contente de ne pas pouvoir générer d'image.        */
+/*  L'app appelle api/generate-illustration.ts, qui compose la         */
+/*  description du plat et renvoie { imageUrl } : une adresse du       */
+/*  service gratuit Pollinations (aucune clé d'API). L'attente et les  */
+/*  nouveaux essais sont gérés par utils/pollinations.ts.              */
 /* ------------------------------------------------------------------ */
 
 const AI_ENDPOINT = import.meta.env.VITE_AI_ILLUSTRATION_ENDPOINT || "/api/generate-illustration";
