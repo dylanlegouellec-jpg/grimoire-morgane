@@ -125,6 +125,37 @@ function extractProfile(nutriments: Record<string, unknown> | null | undefined):
 /*  ("sucre") testée avant elle.                                            */
 /* ------------------------------------------------------------------ */
 const LOCAL_NUTRITION_TABLE: [string, NutritionProfile][] = [
+  // Précis d'abord : la première entrée trouvée l'emporte.
+  ["lait concentre sucre", { energy: 325, protein: 8, carbs: 55, fat: 8.7 }],
+  ["jaunes d'oeuf", { energy: 322, protein: 16, carbs: 3.6, fat: 27 }],
+  ["jaune d'oeuf", { energy: 322, protein: 16, carbs: 3.6, fat: 27 }],
+  ["blancs d'oeuf", { energy: 52, protein: 11, carbs: 0.7, fat: 0.2 }],
+  ["blanc d'oeuf", { energy: 52, protein: 11, carbs: 0.7, fat: 0.2 }],
+  ["concentre de tomate", { energy: 82, protein: 4.3, carbs: 19, fat: 0.5 }],
+  ["tomates concassees", { energy: 21, protein: 1.1, carbs: 3.5, fat: 0.2 }],
+  ["tomate", { energy: 18, protein: 0.9, carbs: 3.9, fat: 0.2 }],
+  ["courgette", { energy: 17, protein: 1.2, carbs: 3.1, fat: 0.3 }],
+  ["oignon", { energy: 40, protein: 1.1, carbs: 9.3, fat: 0.1 }],
+  ["ail", { energy: 149, protein: 6.4, carbs: 33, fat: 0.5 }],
+  ["citron", { energy: 29, protein: 1.1, carbs: 9.3, fat: 0.3 }],
+  ["saucisses fumees", { energy: 320, protein: 15, carbs: 2, fat: 28 }],
+  ["saucisse", { energy: 300, protein: 14, carbs: 2, fat: 26 }],
+  ["chorizo", { energy: 455, protein: 24, carbs: 2, fat: 38 }],
+  ["chevre", { energy: 300, protein: 19, carbs: 1.5, fat: 24 }],
+  ["skyr", { energy: 63, protein: 11, carbs: 4, fat: 0.2 }],
+  ["mascarpone", { energy: 400, protein: 4.5, carbs: 4.5, fat: 41 }],
+  ["maizena", { energy: 350, protein: 0.4, carbs: 86, fat: 0.1 }],
+  ["fecule", { energy: 350, protein: 0.4, carbs: 86, fat: 0.1 }],
+  ["cacao", { energy: 355, protein: 20, carbs: 14, fat: 21 }],
+  ["nesquik", { energy: 380, protein: 4.5, carbs: 80, fat: 3 }],
+  ["noisette", { energy: 628, protein: 15, carbs: 17, fat: 61 }],
+  ["graines de pavot", { energy: 525, protein: 18, carbs: 28, fat: 42 }],
+  ["sirop de glucose", { energy: 316, protein: 0, carbs: 79, fat: 0 }],
+  ["gelatine", { energy: 350, protein: 86, carbs: 0, fat: 0 }],
+  ["crepes dentelle", { energy: 470, protein: 6, carbs: 75, fat: 16 }],
+  ["mangue", { energy: 60, protein: 0.8, carbs: 15, fat: 0.4 }],
+  ["framboise", { energy: 52, protein: 1.2, carbs: 12, fat: 0.7 }],
+  ["fruit de la passion", { energy: 68, protein: 2.2, carbs: 16, fat: 0.7 }],
   ["sucre glace", { energy: 389, protein: 0, carbs: 100, fat: 0 }],
   ["sucre roux", { energy: 380, protein: 0, carbs: 98, fat: 0 }],
   ["sucre vanille", { energy: 387, protein: 0, carbs: 100, fat: 0 }],
@@ -159,13 +190,15 @@ const LOCAL_NUTRITION_TABLE: [string, NutritionProfile][] = [
   ["riz", { energy: 130, protein: 2.7, carbs: 28, fat: 0.3 }],
   ["pates", { energy: 158, protein: 5.8, carbs: 31, fat: 0.9 }],
   ["pomme de terre", { energy: 77, protein: 2, carbs: 17, fat: 0.1 }],
+  ["creme", { energy: 292, protein: 2.2, carbs: 3, fat: 30 }],
+  ["eau", { energy: 0, protein: 0, carbs: 0, fat: 0 }],
 ];
 // Fold "œ" -> "oe" pour cette table spécifiquement (indépendant du
 // normalize() partagé plus bas, utilisé pour d'autres correspondances où
 // ce repli n'est pas forcément souhaitable) : "œuf" et "oeuf" doivent
 // tous deux atteindre l'entrée "oeuf" ci-dessus.
 function normalizeForLocalTable(name: unknown): string {
-  return normalize(name).replace(/œ/g, "oe").replace(/æ/g, "ae");
+  return normalize(name).replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/’/g, "'");
 }
 function escapeRegExpLocal(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -233,6 +266,17 @@ async function lookupIngredientOnline(name: string): Promise<NutritionProfile | 
 /*  côté client, pour convertir qté + unité en grammes approximatifs.    */
 /* ------------------------------------------------------------------ */
 const PIECE_WEIGHTS = [
+  { test: /jaunes? d/i, grams: 18 },
+  { test: /blancs? d['’](oeuf|œuf)/i, grams: 33 },
+  { test: /sachet|levure/i, grams: 11 },
+  { test: /vanille/i, grams: 3 },
+  { test: /g[ée]latine/i, grams: 2 },
+  { test: /cr[êe]pes? dentelle/i, grams: 10 },
+  { test: /gousses? d['’]ail/i, grams: 5 },
+  { test: /bo[iî]tes? de tomate/i, grams: 400 },
+  { test: /chorizo/i, grams: 200 },
+  { test: /ch[èe]vre/i, grams: 180 },
+  { test: /saucisse/i, grams: 130 },
   { test: /poulet(?!.*(cuisse|blanc|escalope|filet))/i, grams: 1200 },
   { test: /p[aâ]te (bris[ée]e|feuillet[ée]e|sabl[ée]e)/i, grams: 230 },
   { test: /oeuf|œuf/i, grams: 50 },
@@ -266,6 +310,7 @@ function estimateGrams(ing: IngredientInput): number {
   if (/^cls?$/.test(u)) return qty * 10;
   if (/^mls?$/.test(u)) return qty;
   if (/pince/.test(u)) return qty * 1;
+  if (/sachet/.test(u)) return qty * 11;
   if (/soupe/.test(u)) return qty * 15;
   if (/cafe/.test(u)) return qty * 5;
   if (/botte/.test(u)) return qty * 30;

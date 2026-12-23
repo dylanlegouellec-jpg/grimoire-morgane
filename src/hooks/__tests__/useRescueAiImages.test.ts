@@ -29,3 +29,12 @@ it("ne fait rien hors connexion ou sans compte", async () => {
   await vi.advanceTimersByTimeAsync(9000);
   expect(replaceRecipeImage).not.toHaveBeenCalled();
 });
+
+it("range aussi une photo enregistrée en texte dans la recette", async () => {
+  const replaceRecipeImage = vi.fn(async () => {});
+  const data = "data:image/png;base64,iVBORw0KGgo=";
+  renderHook(() => useRescueAiImages({ enabled: true, householdId: "f", recipes: [{ id: "c", imageUrl: data }] as Recipe[], replaceRecipeImage }));
+  await vi.advanceTimersByTimeAsync(9000);
+  vi.useRealTimers();
+  await vi.waitFor(() => expect(replaceRecipeImage).toHaveBeenCalledWith("c", data, "https://abc.supabase.co/new.webp"));
+});

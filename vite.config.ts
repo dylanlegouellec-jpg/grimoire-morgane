@@ -204,10 +204,11 @@ export default defineConfig({
       workbox: {
         // Précache tout ce qui compose l'app elle-même : sans réseau,
         // c'est ce qui permet à l'app de s'ouvrir malgré tout.
-        globPatterns: ["**/*.{js,css,html,ico,jpeg,png,svg,webp}"],
+        globPatterns: ["**/*.{js,css,html,ico,jpeg,png,svg,webp,woff2}"],
         // Les icônes du manifeste sont récupérées par le navigateur à l'installation,
         // jamais par l'app : inutile de les précacher (~0,5 Mo de plus à chaque version).
         globIgnores: [
+          "fonts/*-ext.woff2", // lettres rares, voir index.html
           "icon-192.png",
           "icon-512.png",
           "icon-maskable-512.png",

@@ -10,6 +10,10 @@ import type { Recipe } from "./useRecipes";
 /*  vraie image dans notre stockage et on remplace le lien. Un échec est     */
 /*  sans gravité : nouvel essai à la prochaine ouverture de l'app.            */
 /* ------------------------------------------------------------------ */
+// Même rangement pour les vieilles photos enregistrées EN TEXTE dans la recette
+// (data:image...) : ~400 Ko chacune, retéléchargées à chaque ouverture.
+const needsRescue = (url: string | null | undefined) => isPollinationsUrl(url) || !!url?.startsWith("data:image/");
+
 const START_DELAY_MS = 8000; // laisse l'app démarrer tranquillement
 
 interface RescueParams {
@@ -22,17 +26,19 @@ interface RescueParams {
 export default function useRescueAiImages({ enabled, householdId, recipes, replaceRecipeImage }: RescueParams): void {
   const recipesRef = useRef(recipes);
   recipesRef.current = recipes;
-  const hasWork = enabled && !!householdId && recipes.some((r) => isPollinationsUrl(r.imageUrl));
+  const hasWork = enabled && !!householdId && recipes.some((r) => needsRescue(r.imageUrl));
 
   useEffect(() => {
     if (!hasWork) return undefined;
     const controller = new AbortController();
     const { signal } = controller;
     const timer = setTimeout(async () => {
-      for (const { id, imageUrl } of recipesRef.current.filter((r) => isPollinationsUrl(r.imageUrl))) {
+      for (const { id, imageUrl } of recipesRef.current.filter((r) => needsRescue(r.imageUrl))) {
         if (signal.aborted || !navigator.onLine) return;
         try {
-          const blob = await downloadPollinationsImage(imageUrl!, { signal });
+          const blob = isPollinationsUrl(imageUrl)
+            ? await downloadPollinationsImage(imageUrl!, { signal })
+            : await (await fetch(imageUrl!)).blob();
           // Supprimée ou changée pendant l'attente : rien à ranger.
           if (signal.aborted || !recipesRef.current.some((r) => r.id === id && r.imageUrl === imageUrl)) continue;
           await replaceRecipeImage(id, imageUrl!, await uploadRecipeImage(blob, householdId));

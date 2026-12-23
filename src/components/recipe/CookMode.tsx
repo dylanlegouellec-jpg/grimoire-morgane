@@ -87,8 +87,7 @@ function CookStepCard({ text, done, speaking, canSpeak, duration, groupIndex, st
     onToggle();
   };
   // Clavier : Entrée / Espace cochent, comme un appui court.
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return; // ex. bouton du minuteur
+  const handleKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); }
   };
 
@@ -98,12 +97,7 @@ function CookStepCard({ text, done, speaking, canSpeak, duration, groupIndex, st
       // le hook n'attache donc aucun écouteur tactile.
       ref={canSpeak ? longPress.ref : undefined}
       className={`cookmode-step-card ${done ? "done" : ""} ${speaking ? "speaking" : ""} ${longPress.pressState === "pressing" ? "pressing" : ""}`}
-      role="checkbox"
-      aria-checked={done}
-      aria-description={canSpeak ? t("cookFixes.longPressHint") : undefined}
-      tabIndex={0}
       onClick={handleClick}
-      onKeyDown={handleKeyDown}
       onContextMenu={(e: MouseEvent) => e.preventDefault()}
       onTouchStart={() => { lastTouchRef.current = Date.now(); }}
       onTouchEnd={() => { lastTouchRef.current = Date.now(); }}
@@ -111,7 +105,17 @@ function CookStepCard({ text, done, speaking, canSpeak, duration, groupIndex, st
       onMouseUp={canSpeak ? longPress.handlers.onMouseUp : undefined}
       onMouseLeave={canSpeak ? longPress.handlers.onMouseLeave : undefined}
     >
-      <span className="step-check" aria-hidden="true">{done && <Check size={14} />}</span>
+      {/* La case à cocher est le rond, pas toute la carte : celle-ci contient le
+          bouton du minuteur. Le clic remonte à la carte (handleClick). */}
+      <span
+        className="step-check"
+        role="checkbox"
+        aria-checked={done}
+        aria-label={text}
+        aria-description={canSpeak ? t("cookFixes.longPressHint") : undefined}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+      >{done && <Check size={14} />}</span>
       <div className="step-body">
         <p className="cookmode-step-text">{text}</p>
         {duration != null && (

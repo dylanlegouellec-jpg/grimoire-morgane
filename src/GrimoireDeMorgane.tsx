@@ -95,18 +95,15 @@ export default function GrimoireDeMorgane() {
   if (localCacheRef.current === null) localCacheRef.current = loadLocalCache() || {};
   const localCache = localCacheRef.current;
 
-  // Accès de test TEMPORAIRE (?atelier=1) : contourne l'écran de connexion
-  // Google pour ouvrir directement l'app avec des recettes de démo, sans
-  // jamais toucher au vrai compte/foyer Supabase de l'utilisateur (aucune
-  // session authentifiée n'existe dans ce mode — toute tentative
-  // d'écriture réseau serait de toute façon rejetée par les policies RLS,
-  // qui exigent une session valide). Sert uniquement à déboguer des bugs
-  // d'affichage/animation sans avoir besoin des identifiants réels de
-  // l'utilisateur — à retirer une fois le débogage terminé.
+  // Démo de test (?atelier=1) : ouvre l'app sans connexion avec des recettes
+  // d'exemple, sans aucun accès au vrai foyer. Sert aux vérifications
+  // automatiques (scripts/check*.mjs) et aux aperçus ; désactivée sur
+  // l'adresse publique de l'app.
   const isGuestModeRef = useRef<boolean | null>(null);
   if (isGuestModeRef.current === null) {
     isGuestModeRef.current =
       typeof window !== "undefined" &&
+      window.location.hostname !== "grimoire-morgane.vercel.app" &&
       new URLSearchParams(window.location.search).get("atelier") === "1";
   }
   const isGuestMode = isGuestModeRef.current;

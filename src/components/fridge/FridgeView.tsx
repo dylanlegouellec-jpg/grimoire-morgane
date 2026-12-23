@@ -221,7 +221,6 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(recipe); } }}
                 role="button"
                 tabIndex={0}
-                aria-label={recipe.title}
               >
                 <div className="fridge-thumb"><DishArt recipe={recipe} size="thumb" /></div>
                 <div className="fridge-row-body">

@@ -2,13 +2,17 @@ import { useEffect, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useTranslation } from "../../contexts/LanguageContext";
 import type { Recipe } from "../../hooks/useRecipes";
+import type { SaveRecipeFn } from "../../utils/nutritionBatch";
 import { deleteRow, fetchTable, mapRowToRecipe } from "../../utils/supabase";
 import { triggerHaptic } from "../../utils/helpers";
 import Flourish from "./Flourish";
 import HapticTap from "./HapticTap";
+import UnusedPhotos from "./UnusedPhotos";
 
 interface TrashModalProps {
   householdId: string | null;
+  recipes: Recipe[];
+  onSaveRecipe: SaveRecipeFn<Recipe>;
   onRestoreRecipe: (recipe: Recipe) => Promise<boolean>;
   showToast?: (msg: string) => void;
 }
@@ -24,7 +28,7 @@ interface TrashEntry {
 /*  des Réglages. La table deleted_recipes est remplie par la base elle-  */
 /*  même à chaque suppression (voir supabase/migrations).                 */
 /* ------------------------------------------------------------------ */
-export default function TrashModal({ householdId, onRestoreRecipe, showToast }: TrashModalProps) {
+export default function TrashModal({ householdId, recipes, onSaveRecipe, onRestoreRecipe, showToast }: TrashModalProps) {
   const { t, language } = useTranslation();
   const [entries, setEntries] = useState<TrashEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -125,6 +129,7 @@ export default function TrashModal({ householdId, onRestoreRecipe, showToast }: 
           })}
         </ul>
       )}
+      {householdId && <UnusedPhotos recipes={recipes} onSaveRecipe={onSaveRecipe} showToast={showToast} />}
     </>
   );
 }
