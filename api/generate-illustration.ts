@@ -33,7 +33,7 @@ function sanitizeTitle(title: unknown): string {
 // Du plus précis au plus général : le premier trouvé gagne. Sans accents,
 // en minuscules (voir plain()).
 const DISHES: [RegExp, string][] = [
-  [/pains? au lait/, "brioche buns, soft bread rolls"],
+  [/pains? au lait/, "hot dog buns, oblong soft bread rolls with shiny brown crust"],
   [/pains? perdus?/, "French toast slices"],
   [/mug ?cake/, "mug cake in a coffee mug"],
   [/cheese ?cake/, "cheesecake slice"],
