@@ -33,6 +33,7 @@ import type { TextSize, Language, IconStyle } from "./utils/localSettings";
 import useSupabaseAuth from "./hooks/useSupabaseAuth";
 import useToast from "./hooks/useToast";
 import useRecipes from "./hooks/useRecipes";
+import useRescueAiImages from "./hooks/useRescueAiImages";
 import usePantry from "./hooks/usePantry";
 import useMealPlan from "./hooks/useMealPlan";
 import useShoppingLists from "./hooks/useShoppingLists";
@@ -284,6 +285,13 @@ export default function GrimoireDeMorgane() {
     setActiveListId: shoppingApi.setActiveListId,
     shoppingScope: shoppingApi.shoppingScope,
     showToast,
+  });
+
+  useRescueAiImages({
+    enabled: !!user && connectionStatus === "online",
+    householdId,
+    recipes: recipesApi.recipes,
+    replaceRecipeImage: recipesApi.replaceRecipeImage,
   });
 
   // Applique le thème sur <html data-theme="..."> avant la peinture du

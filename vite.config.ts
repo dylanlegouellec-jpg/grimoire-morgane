@@ -47,6 +47,19 @@ function ignoreRetryCacheBust(): WorkboxPlugin {
   };
 }
 
+// Limite gratuite dépassée, Pollinations répond 402 avec une BANNIÈRE
+// publicitaire en guise d'image, que <img> afficherait comme une photo :
+// on la transforme en échec, DishArt montre alors le dessin du Grimoire.
+// Sérialisée comme ci-dessus : aucune variable extérieure.
+function rejectErrorImages(): WorkboxPlugin {
+  return {
+    fetchDidSucceed: async ({ request, response }) => {
+      if (request.destination === "image" && response.status >= 400) throw new Error("Image refusée : " + response.status);
+      return response;
+    },
+  };
+}
+
 // Calculé une seule fois au démarrage de Vite (dev ET build) — jamais dans
 // le navigateur, voir scripts/countLoc.ts. `vitest.config.ts` définit la
 // même constante de la même façon : les deux doivent rester synchronisés.
@@ -297,7 +310,7 @@ export default defineConfig({
               cacheName: "pollinations-images-v2",
               expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [0, 200] },
-              plugins: [ignoreRetryCacheBust()],
+              plugins: [ignoreRetryCacheBust(), rejectErrorImages()],
             },
           },
         ],

@@ -289,6 +289,10 @@ export const CODE_DOCS: Record<string, string> = {
     "Affiche un petit message temporaire en bas de l'écran (« Recette ajoutée »…).",
 
   /* --- Utilitaires ---------------------------------------------------- */
+  "src/utils/pollinations.ts":
+    "Télécharge une illustration IA chez Pollinations en attendant son tour (une image gratuite toutes les 45 secondes), sans jamais prendre leur bannière « limite atteinte » pour une photo.",
+  "src/hooks/useRescueAiImages.ts":
+    "Range en tâche de fond les anciennes illustrations IA dans le stockage du foyer, pour qu'elles ne dépendent plus de Pollinations.",
   "src/utils/aiIllustration.ts":
     "Appelle la fonction serveur qui génère une illustration de recette par IA. La clé d'API reste côté serveur, jamais dans le navigateur.",
   "src/utils/appUpdate.ts":

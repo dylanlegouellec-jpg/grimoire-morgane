@@ -95,6 +95,13 @@ export default function useRecipes({ householdId, initialRecipes = [], showToast
     }
   }, [householdId, showToast]);
 
+  // Remplace seulement l'image, si elle n'a pas changé entre-temps
+  // (voir useRescueAiImages.ts). Sans message : tâche de fond.
+  const replaceRecipeImage = useCallback(async (id: string, oldUrl: string, newUrl: string) => {
+    if (SUPABASE_READY) await updateRow("recipes", id, { image_url: newUrl });
+    setRecipes((prev) => prev.map((r) => (r.id === id && r.imageUrl === oldUrl ? { ...r, imageUrl: newUrl } : r)));
+  }, []);
+
   const importRecipe = useCallback((parsed: ImportedRecipeInput, successMessage: string) => {
     const category = parsed.category === "Sucré" ? "Sucré" : "Salé";
     const title = parsed.title || "";
@@ -221,6 +228,7 @@ export default function useRecipes({ householdId, initialRecipes = [], showToast
     recipes,
     setRecipes,
     saveRecipe,
+    replaceRecipeImage,
     importRecipe,
     deleteRecipe,
     toggleFavorite,

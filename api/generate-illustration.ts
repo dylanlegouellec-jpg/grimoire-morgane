@@ -93,7 +93,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   // encode le texte pour qu'il soit lisible dans un lien web, et on force
   // une haute résolution + le modèle le plus qualitatif disponible côté
   // Pollinations pour du photoréalisme (flux).
-  const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&model=flux`;
+  // Graine au hasard : redemander une illustration en donne une NOUVELLE.
+  const seed = Math.floor(Math.random() * 1_000_000_000);
+  const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&model=flux&seed=${seed}`;
 
   try {
     // On renvoie l'URL gratuite à l'application
