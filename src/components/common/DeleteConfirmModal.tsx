@@ -36,7 +36,7 @@ export default function DeleteConfirmModal({ recipe, onConfirm, onCancel }: Dele
         </p>
         <div className="cookmode-nav" style={{ marginTop: 16 }}>
           <Seal tone="gold" onClick={onCancel}>{t("common.cancel")}</Seal>
-          <Seal tone="gold" onClick={onConfirm} haptic={30}>{t("common.delete")}</Seal>
+          <Seal tone="danger" onClick={onConfirm} haptic={30}>{t("common.delete")}</Seal>
         </div>
       </motion.div>
     </motion.div>

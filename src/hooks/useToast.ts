@@ -9,6 +9,8 @@ import { useCallback, useRef, useState } from "react";
 export interface ToastAction {
   label: string;
   onAction: () => void;
+  /** Durée d'affichage en ms (5 s par défaut). */
+  duration?: number;
 }
 
 export interface ToastState {
@@ -30,7 +32,7 @@ export default function useToast() {
   const showToast = useCallback<ShowToast>((message, action) => {
     setToast({ message, action });
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast(null), action ? 5000 : 2500);
+    timer.current = setTimeout(() => setToast(null), action ? action.duration ?? 5000 : 2500);
   }, []);
 
   return { toast, showToast, hideToast };

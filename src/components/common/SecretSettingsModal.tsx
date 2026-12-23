@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, BookOpen, ChevronLeft, ChevronRight, Compass, Home, LogOut, Palette, Pencil, Save, Scale, SlidersHorizontal, Sparkles, UserCircle2 } from "lucide-react";
+import { Activity, BookOpen, ChevronLeft, ChevronRight, Compass, Home, LogOut, Palette, Pencil, Save, Scale, SlidersHorizontal, Sparkles, Trash2, UserCircle2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/helpers";
 import { getCachedProfile, getProfile } from "../../utils/profile";
 import type { ProfileRow } from "../../utils/profile";
@@ -18,6 +18,7 @@ import AppearanceSettingsModal from "./AppearanceSettingsModal";
 import AccessibilitySettingsModal from "./AccessibilitySettingsModal";
 import DataBackupModal from "./DataBackupModal";
 import UnitsSettingsModal from "./UnitsSettingsModal";
+import TrashModal from "./TrashModal";
 import NutritionBatchModal from "./NutritionBatchModal";
 import type { Recipe } from "../../hooks/useRecipes";
 import type { SaveRecipeFn } from "../../utils/nutritionBatch";
@@ -30,7 +31,7 @@ import CloseButton from "./CloseButton";
 // La hauteur minimale écarte les téléphones couchés.
 const DESKTOP_SETTINGS_QUERY = "(min-width: 860px) and (min-height: 501px)";
 
-type SettingsView = "main" | "appearance" | "accessibility" | "units" | "backup" | "household" | "nutrition";
+type SettingsView = "main" | "appearance" | "accessibility" | "units" | "backup" | "household" | "nutrition" | "trash";
 
 interface SecretSettingsModalUser {
   id: string;
@@ -90,6 +91,7 @@ interface SecretSettingsModalProps {
   onOpenDiagnostics: () => void;
   recipes: Recipe[];
   onSaveRecipe: SaveRecipeFn<Recipe>;
+  onRestoreRecipe: (recipe: Recipe) => Promise<boolean>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -159,6 +161,7 @@ export default function SecretSettingsModal({
   onOpenDiagnostics,
   recipes,
   onSaveRecipe,
+  onRestoreRecipe,
 }: SecretSettingsModalProps) {
   const { t } = useTranslation();
   const [activeView, setActiveView] = useState<SettingsView>("main");
@@ -287,6 +290,7 @@ export default function SecretSettingsModal({
       {view === "nutrition" && (
         <NutritionBatchModal recipes={recipes} onSaveRecipe={onSaveRecipe} connectionStatus={connectionStatus} onClose={goToMain} />
       )}
+      {view === "trash" && <TrashModal householdId={householdId} onRestoreRecipe={onRestoreRecipe} showToast={showToast} />}
       {view === "household" && (
         <HouseholdManagerModal
           user={user}
@@ -416,6 +420,14 @@ export default function SecretSettingsModal({
               <ChevronRight size={18} className="ios-chevron" />
               <HapticTap />
             </button>
+            {user && (
+              <button type="button" className="ios-row" {...rowProps("trash")}>
+                <span className="ios-row-icon" style={{ background: "var(--wine)" }}><Trash2 size={16} /></span>
+                <span className="ios-row-title">{t("trash.title")}</span>
+                <ChevronRight size={18} className="ios-chevron" />
+                <HapticTap />
+              </button>
+            )}
             {user && (
               <button type="button" className="ios-row" {...rowProps("household")}>
                 <span className="ios-row-icon" style={{ background: "var(--gold)" }}><Home size={16} /></span>

@@ -567,6 +567,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Affiche l'icône d'une catégorie en emoji ou en version vectorielle, selon le réglage « style des icônes ».",
   "src/components/common/DataBackupModal.tsx":
     "La sous-vue « Sauvegarde & importation » des Réglages : exporter ou importer le grimoire, importer une fiche texte ou un lien.",
+  "src/components/common/TrashModal.tsx":
+    "La sous-vue « Corbeille » des Réglages : les recettes supprimées, à récupérer ou à effacer pour toujours.",
   "src/components/common/DeleteConfirmModal.tsx":
     "La confirmation avant de supprimer une recette.",
   "src/components/common/ErrorBoundary.tsx":
@@ -697,6 +699,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Crée la fonction shopping_list_apply : le serveur applique une modification d'article (ajouter, cocher, changer la quantité, retirer, vider) sur sa propre version de la liste, au lieu de recevoir toute la liste. Deux personnes qui font les courses en même temps ne s'écrasent plus.",
   "supabase/migrations/20261019120000_servings_unit_and_household_units.sql":
     "Ajoute l'unité des portions d'une recette (recipes.servings_unit, ex. « cookies » ; vide = personnes) et les unités d'ingrédients du foyer (app_state.units).",
+  "supabase/migrations/20261223160000_deleted_recipes_trash.sql":
+    "Crée la corbeille : la base y copie toute recette supprimée, et permet de la remettre dans le grimoire.",
   "scripts/countLoc.ts":
     "Compte les lignes de code de src/ au moment du build, pour le chiffre « lignes de code » du Panneau de Diagnostics.",
   "scripts/buildInfo.ts":

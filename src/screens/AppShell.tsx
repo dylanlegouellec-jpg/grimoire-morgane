@@ -96,7 +96,7 @@ export default function AppShell({
   hideToast,
   showToast,
 }: AppShellProps) {
-  const { recipes, saveRecipe, importRecipe, deleteRecipe, toggleFavorite, exportGrimoire, handleImportFile } = recipesApi;
+  const { recipes, saveRecipe, importRecipe, deleteRecipe, restoreRecipe, toggleFavorite, exportGrimoire, handleImportFile } = recipesApi;
   const { pantry, setPantry, basics, moveBasicToVariable, removeBasic, resetPantry } = pantryApi;
   const { mealPlan, addMealPlanEntry, removeMealPlanEntries, restoreMealPlanEntries, updateMealPlanEntry, reorderMealPlanEntries, moveMealPlanSection } = mealPlanApi;
   const { t } = useTranslation();
@@ -621,8 +621,14 @@ export default function AppShell({
             <DeleteConfirmModal
               recipe={deleteTarget}
               onConfirm={() => {
-                deleteRecipe(deleteTarget.id);
-                showToast(t("app.recipeDeleted"));
+                const removed = deleteTarget;
+                const index = recipes.findIndex((r) => r.id === removed.id);
+                deleteRecipe(removed.id);
+                showToast(t("app.recipeDeleted"), {
+                  label: t("common.undo"),
+                  onAction: () => { void restoreRecipe(removed, Math.max(0, index)); },
+                  duration: 10000,
+                });
                 if (openRecipe && openRecipe.id === deleteTarget.id) setOpenRecipe(null);
                 setDeleteTarget(null);
               }}
@@ -699,6 +705,7 @@ export default function AppShell({
             onOpenDiagnostics={openDiagnostics}
             recipes={recipes}
             onSaveRecipe={saveRecipe}
+            onRestoreRecipe={restoreRecipe}
           />
         </Suspense>
         )}
