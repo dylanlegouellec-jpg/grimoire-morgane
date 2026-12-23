@@ -15,12 +15,13 @@
 
 const AI_ENDPOINT = import.meta.env.VITE_AI_ILLUSTRATION_ENDPOINT || "/api/generate-illustration";
 
-// Seuls ces deux champs de la recette sont lus ici — pas d'import d'un
+// Seuls ces champs de la recette sont lus ici — pas d'import d'un
 // type Recipe complet (encore inexistant ailleurs dans le code) pour ne
 // pas figer prématurément une forme qui n'a pas encore été modélisée.
 interface IllustratedRecipe {
   title: string;
   category: string;
+  ingredients?: readonly object[]; // ingrédients et titres de section mêlés
 }
 
 export async function generateAIIllustration(recipe: IllustratedRecipe): Promise<string> {
@@ -30,7 +31,8 @@ export async function generateAIIllustration(recipe: IllustratedRecipe): Promise
     body: JSON.stringify({
       title: recipe.title,
       category: recipe.category,
-      prompt: buildPrompt(recipe),
+      // Aide le serveur à décrire un plat dont le titre ne dit pas grand-chose.
+      ingredients: (recipe.ingredients || []).map((i) => (i as { name?: string }).name).filter(Boolean),
     }),
   });
   if (!res.ok) {
@@ -40,9 +42,4 @@ export async function generateAIIllustration(recipe: IllustratedRecipe): Promise
   const data = await res.json();
   if (!data || !data.imageUrl) throw new Error("Réponse IA invalide (imageUrl manquant)");
   return data.imageUrl; // URL distante ou data: URI base64, les deux fonctionnent avec DishArt
-}
-
-function buildPrompt(recipe: IllustratedRecipe): string {
-  const genre = recipe.category === "Sucré" ? "un dessert" : "un plat salé";
-  return `Illustration culinaire façon aquarelle ancienne, tons chauds et terreux, pour ${genre} nommé "${recipe.title}". Style peinture de grimoire de cuisine fait main, sans texte, sans photographie.`;
 }

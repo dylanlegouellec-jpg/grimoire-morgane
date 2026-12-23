@@ -4,7 +4,7 @@
 // nutrition-estimate.ts : chaque fonction reste volontairement autonome).
 interface ApiRequest {
   method?: string;
-  body?: { title?: unknown; category?: unknown } | null;
+  body?: { title?: unknown; category?: unknown; ingredients?: unknown } | null;
 }
 interface ApiResponse {
   status(code: number): { json(body: unknown): void };
@@ -23,54 +23,159 @@ function sanitizeTitle(title: unknown): string {
     .trim();
 }
 
-// Certains noms de plats français, pris au pied de la lettre par
-// Pollinations, produisent un rendu trompeur ou franchement raté ("pains
-// au lait" donnait une boule blanche difforme, sans aucun rapport avec de
-// la boulangerie). Pour ces cas connus, on remplace le nom du plat par une
-// description anglaise détaillée et sans ambiguïté qui guide correctement
-// le modèle, plutôt que de laisser le titre brut porter tout le poids du
-// prompt. Testés du plus spécifique au plus général.
-const DISH_DESCRIPTION_OVERRIDES = [
-  { test: /pains?\s+au\s+lait/i, description: 'golden French milk bread rolls, soft brioche buns with shiny egg wash crust, baking sheet' },
-  { test: /b[uû]che/i, description: 'French Yule log cake, chocolate roll cake' },
-  { test: /cr[eê]pes?/i, description: 'thin French crepes stack with golden edges' },
+/* ------------------------------------------------------------------ */
+/*  DU TITRE FRANÇAIS À LA DESCRIPTION DE LA PHOTO                      */
+/*  Le modèle gratuit comprend mal le français (« cake » et « brownie »   */
+/*  donnaient des muffins) et recopiait le même décor partout. On lui dit   */
+/*  donc en anglais : la FORME du plat, ses parfums, puis un décor tiré au   */
+/*  hasard, différent à chaque demande.                                      */
+/* ------------------------------------------------------------------ */
+// Du plus précis au plus général : le premier trouvé gagne. Sans accents,
+// en minuscules (voir plain()).
+const DISHES: [RegExp, string][] = [
+  [/pains? au lait/, "several small oval golden milk bread rolls with shiny egg wash crust, piled in a basket"],
+  [/pains? perdus?/, "slices of golden French toast stacked on a plate"],
+  [/mug ?cake/, "a cake baked inside a ceramic coffee mug, with a spoon"],
+  [/cheese ?cake/, "a slice of creamy cheesecake with a biscuit base"],
+  [/pancakes?/, "a tall stack of fluffy round pancakes"],
+  [/cup ?cakes?/, "several cupcakes with swirled frosting"],
+  [/muffins?/, "several muffins with domed tops"],
+  [/brownies?/, "fudgy square brownies cut into flat squares, stacked, with a crackled shiny top"],
+  [/cookies?/, "large round flat cookies with melting chunks, on a baking sheet"],
+  [/buches?/, "a Yule log cake, long rolled cake shaped like a log, one slice cut showing the spiral"],
+  [/marbre/, "a sliced marble loaf cake showing dark and light swirls"],
+  [/moelleux|fondant|coulant/, "a round chocolate lava cake cut open with a molten center"],
+  [/quatre.?quarts|\bcakes?\b/, "a rectangular loaf cake baked in a loaf tin, with several slices cut in front"],
+  [/crepes?/, "thin folded French crepes on a plate"],
+  [/gaufres?/, "golden Belgian waffles with deep square pockets"],
+  [/macarons?/, "colorful smooth French macarons with ruffled feet, lined up"],
+  [/mad[ae]l[ea]?ines?/, "shell-shaped French madeleines"],
+  [/cremes? brulees?/, "creme brulee in a shallow ramekin with a cracked caramelized sugar crust"],
+  [/creme diplomate|creme patissiere/, "a bowl of thick smooth vanilla pastry cream with a whisk"],
+  [/danettes?|creme dessert|flans? patissiers?/, "small glass jars of silky dessert cream"],
+  [/mousses?/, "airy mousse in small glasses"],
+  [/tiramisus?/, "a square portion of tiramisu showing its layers, cocoa on top"],
+  [/far breton/, "a square slice of far breton, dense golden custard cake with a browned top"],
+  [/sables?|palets?/, "thick round golden butter shortbread cookies, stacked"],
+  [/caramels?/, "a glass jar of glossy caramel sauce dripping from a spoon"],
+  [/gianduja|pralines?|truffes?/, "small glossy chocolate confections on parchment paper"],
+  [/brioches?/, "a braided golden brioche loaf, partly sliced"],
+  [/croissants?/, "flaky golden croissants"],
+  [/chouquettes?|choux|eclairs?/, "golden choux pastries filled with cream"],
+  [/crumbles?/, "a baking dish of crumble with a rough golden topping"],
+  [/clafoutis/, "a round baking dish of clafoutis studded with fruit"],
+  [/quiches?/, "a round quiche in a fluted crust with one slice removed"],
+  [/tartelettes?/, "several small individual tarts in fluted crusts"],
+  [/tartes? tatins?/, "an upside-down caramelized apple tart"],
+  [/tartes?/, "a round tart in a fluted crust, one slice cut out"],
+  [/pizzas?/, "a whole pizza with a blistered crust"],
+  [/foc+ac+ias?/, "a rectangular golden focaccia with dimples, rosemary and coarse salt"],
+  [/empanadas?/, "golden half-moon empanadas with crimped edges, one cut open"],
+  [/samou?ssas?|samosas?/, "crispy golden triangular samosas with a small bowl of sauce"],
+  [/rougail/, "a Creole stew of sliced smoked sausages in chunky tomato sauce, with a bowl of rice"],
+  [/lasagnes?/, "a square portion of lasagna showing its layers"],
+  [/gratins?/, "a baking dish of bubbling gratin with a browned cheese crust"],
+  [/risottos?/, "a shallow bowl of creamy risotto"],
+  [/burgers?|hamburgers?/, "a tall burger in a toasted bun"],
+  [/soupes?|veloutes?|potages?/, "a bowl of thick soup seen with a spoon and bread"],
+  [/salades?/, "a wide bowl of fresh colorful salad"],
+  [/currys?|caris?/, "a bowl of curry with rice"],
+  [/tacos?/, "folded tacos lined up"],
+  [/wraps?|burritos?/, "a wrap cut in half showing its filling"],
+  [/sushis?|makis?/, "assorted sushi rolls on a slate"],
+  [/pates|spaghettis?|tagliatelles?|carbonara|bolognaise/, "a plate of pasta coated in sauce"],
+  [/gateaux?/, "a whole round cake on a cake stand with one slice cut out"],
+  [/pains?/, "rustic crusty bread loaves, one sliced"],
+  [/glaces?|sorbets?/, "scoops of ice cream in a bowl"],
+  [/compotes?|confitures?/, "a glass jar of homemade fruit preserve with a spoon"],
 ];
 
-function resolveDishDescription(title: string): string {
-  const override = DISH_DESCRIPTION_OVERRIDES.find((o) => o.test.test(title));
-  return override ? override.description : title;
+// Parfums et ingrédients qui SE VOIENT. La farine ou les oeufs n'aident pas.
+const FLAVOURS: [RegExp, string][] = [
+  [/chocolat blanc/, "white chocolate"],
+  [/chocolat|cacao|nutella/, "chocolate"],
+  [/fruits? de la passion|passion/, "passion fruit"],
+  [/mangues?/, "mango"],
+  [/framboises?/, "raspberries"],
+  [/fraises?/, "strawberries"],
+  [/myrtilles?/, "blueberries"],
+  [/cerises?/, "cherries"],
+  [/citrons? verts?/, "lime"],
+  [/citrons?/, "lemon"],
+  [/oranges?/, "orange"],
+  [/pommes? de terre/, "potatoes"],
+  [/pommes?/, "apple"],
+  [/poires?/, "pear"],
+  [/bananes?/, "banana"],
+  [/abricots?/, "apricot"],
+  [/noix de coco|\bcoco\b/, "coconut"],
+  [/pavot/, "poppy seeds"],
+  [/noisettes?/, "hazelnuts"],
+  [/amandes?/, "almonds"],
+  [/pistaches?/, "pistachio"],
+  [/caramel/, "caramel"],
+  [/\bcafe\b/, "coffee"],
+  [/matcha/, "matcha"],
+  [/skyr|yaourt/, "a spoonful of thick white yogurt"],
+  [/vanille/, "vanilla"],
+  [/chorizo/, "chorizo"],
+  [/chevre/, "goat cheese"],
+  [/saumon/, "salmon"],
+  [/thon/, "tuna"],
+  [/crevettes?/, "shrimp"],
+  [/poulet/, "chicken"],
+  [/boeuf|viande hachee/, "beef"],
+  [/lardons?|bacon/, "bacon"],
+  [/jambon/, "ham"],
+  [/saucisses?/, "sausage"],
+  [/courgettes?/, "zucchini"],
+  [/carottes?/, "carrots"],
+  [/champignons?/, "mushrooms"],
+  [/epinards?/, "spinach"],
+  [/poireaux?/, "leeks"],
+  [/potiron|potimarron|courge\b/, "pumpkin"],
+  [/poivrons?/, "bell pepper"],
+  [/tomates?/, "tomato"],
+];
+
+// Décors : un élément de chaque liste, choisis par la graine.
+const VIEWS = ["overhead flat lay view", "three-quarter view", "low side view, close-up", "wide view with the whole dish visible", "macro close-up on the texture"];
+const SURFACES = ["white marble countertop", "pale blue linen tablecloth", "dark slate surface", "terracotta tiled table", "sage green painted table", "light oak table", "cream ceramic plate on a striped cloth", "vintage baking tray with parchment paper"];
+const LIGHTS = ["bright morning window light", "golden late afternoon sunlight with long shadows", "soft overcast daylight", "moody candlelit ambiance", "crisp airy studio light"];
+
+function plain(text: unknown): string {
+  return String(text || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/œ/gi, "oe").toLowerCase();
 }
 
-// "powdered sugar dust" dénature certains desserts qui n'en portent
-// jamais dans la réalité (une brioche ou des pains au lait tout juste
-// sortis du four, par exemple) — on ne l'ajoute qu'aux desserts qui n'ont
-// pas ce genre de croûte dorée nue.
-const BREAD_LIKE_SWEET = /pains?\s+au\s+lait|brioche|viennoiserie|croissant/i;
+function findFlavours(text: string, max: number): string[] {
+  const found: string[] = [];
+  let rest = text;
+  for (const [re, english] of FLAVOURS) {
+    if (!re.test(rest)) continue;
+    rest = rest.replace(new RegExp(re.source, "g"), " "); // « chocolat blanc » ne compte pas aussi comme « chocolat »
+    if (!found.includes(english)) found.push(english);
+  }
+  return found.slice(0, max);
+}
 
-// Habillage stylistique commun à toutes les photos — vocabulaire de
-// photographie culinaire professionnelle plutôt que le simple titre brut,
-// pour des résultats bien plus qualitatifs et cohérents entre eux.
-function buildStyledPrompt(title: string, category: unknown): string {
-  const dishDescription = resolveDishDescription(title);
-
-  const flavor = category === 'Sucré'
-    ? (BREAD_LIKE_SWEET.test(title)
-        ? 'warm cozy lighting'
-        : 'pastry shop style, powdered sugar dust, warm cozy lighting')
-    : 'steam rising, fresh green herbs, mouthwatering sauce, dark moody lighting';
-
+export function buildPrompt(title: string, category: unknown, ingredients: unknown, seed: number): string {
+  const name = plain(title);
+  const dish = DISHES.find(([re]) => re.test(name));
+  const names = (Array.isArray(ingredients) ? ingredients.slice(0, 40) : []).map((i) => plain(i).slice(0, 80)).join(", ");
+  // Le titre d'abord ; les ingrédients seulement s'il ne dit rien du goût
+  // et que le plat n'est pas déjà décrit.
+  let flavours = findFlavours(name, 3);
+  if (!flavours.length && !dish) flavours = findFlavours(names, 3);
+  const kind = category === "Sucré" ? "homemade French dessert" : "homemade French savory dish";
+  const subject = dish ? dish[1] : `${title}, ${kind}`;
+  const pick = (list: string[], step: number) => list[Math.floor(seed / step) % list.length];
   return [
-    `professional editorial food photography of ${dishDescription}`,
-    'gourmet plating',
-    'shallow depth of field',
-    '85mm lens',
-    'soft natural lighting',
-    'rustic wooden background',
-    'highly detailed texture',
-    'delicious',
-    '8k resolution',
-    flavor,
-  ].join(', ');
+    `Photo of ${subject}${flavours.length ? `, made with ${flavours.join(" and ")}` : ""}`,
+    pick(VIEWS, 1),
+    `on a ${pick(SURFACES, 7)}`,
+    pick(LIGHTS, 61),
+    "realistic homemade food photography, appetizing, sharp detail, no text",
+  ].join(", ");
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -79,22 +184,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   }
 
-  const { title, category } = req.body || {};
+  const { title, category, ingredients } = req.body || {};
   const cleanTitle = sanitizeTitle(title);
   if (!cleanTitle) {
     return res.status(400).json({ error: 'Titre de recette manquant.' });
   }
 
-  // Le prompt magique, enrichi pour un rendu "photo food styling" plutôt
-  // qu'une simple photo générique — voir buildStyledPrompt ci-dessus.
-  const prompt = buildStyledPrompt(cleanTitle, category);
+  // Graine au hasard : redemander une illustration en donne une NOUVELLE,
+  // dans un autre décor.
+  const seed = Math.floor(Math.random() * 1_000_000_000);
+  const prompt = buildPrompt(cleanTitle.slice(0, 120), category, ingredients, seed);
 
   // Pollinations.ai génère l'image directement à partir de l'URL — on
   // encode le texte pour qu'il soit lisible dans un lien web, et on force
   // une haute résolution + le modèle le plus qualitatif disponible côté
   // Pollinations pour du photoréalisme (flux).
-  // Graine au hasard : redemander une illustration en donne une NOUVELLE.
-  const seed = Math.floor(Math.random() * 1_000_000_000);
   const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&model=flux&seed=${seed}`;
 
   try {
