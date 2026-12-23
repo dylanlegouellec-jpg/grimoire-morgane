@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { LocateFixed, X, ZoomIn, ZoomOut } from "lucide-react";
+import { LocateFixed, ZoomIn, ZoomOut } from "lucide-react";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
 import { useTranslation } from "../../contexts/LanguageContext";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
@@ -29,6 +29,7 @@ import {
 import type { CropSource } from "../../utils/photoCropSource";
 import HeroTreatment, { heroTreatmentClassName, isLegendTreatment } from "../recipe/HeroTreatment";
 import Seal from "./Seal";
+import CloseButton from "./CloseButton";
 
 /* ------------------------------------------------------------------ */
 /*  ÉDITEUR DE RECADRAGE — avant l'envoi d'une photo de recette          */
@@ -304,7 +305,7 @@ export default function PhotoCropModal({ source, recipe, saving = false, error =
       >
         <div className="photo-crop-header">
           <h2 id={titleId} className="dropcap-title">{t("photoCrop.title")}</h2>
-          <button type="button" className="modal-close" onClick={cancel} disabled={saving} aria-label={t("common.close")}><X size={20} /></button>
+          <CloseButton onClick={cancel} disabled={saving} aria-label={t("common.close")} />
         </div>
 
         <div className="photo-crop-body">

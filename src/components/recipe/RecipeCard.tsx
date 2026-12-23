@@ -84,6 +84,7 @@ function RecipeCard({
 
   const handleClick = () => {
     if (cardLongPress.wasLongPress()) return;
+    triggerHaptic(10);
     onOpen(recipe);
   };
 

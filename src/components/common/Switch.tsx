@@ -1,4 +1,5 @@
 import { triggerHaptic } from "../../utils/helpers";
+import HapticTap from "./HapticTap";
 
 interface SwitchProps {
   checked: boolean;
@@ -17,6 +18,7 @@ export default function Switch({ checked, onChange, label }: SwitchProps) {
       onClick={() => { triggerHaptic(15); onChange(!checked); }}
     >
       <span className="switch-knob" />
+      <HapticTap />
     </button>
   );
 }

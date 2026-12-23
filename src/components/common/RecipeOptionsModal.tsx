@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, Crop, ImageOff, Pencil, Sparkles, Trash2, X } from "lucide-react";
+import { Camera, Crop, ImageOff, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/helpers";
 import { generateAIIllustration } from "../../utils/aiIllustration";
 import { uploadRecipeImage } from "../../utils/imageUpload";
@@ -17,6 +17,8 @@ import usePhotoCropSource from "../../hooks/usePhotoCropSource";
 import Flourish from "./Flourish";
 import PhotoCropModal from "./PhotoCropModal";
 import type { Recipe } from "../../hooks/useRecipes";
+import HapticTap from "./HapticTap";
+import CloseButton from "./CloseButton";
 
 interface RecipeOptionsModalProps {
   recipe: Recipe;
@@ -167,7 +169,7 @@ export default function RecipeOptionsModal({ recipe, onClose, onUpdateRecipe, on
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{recipe.title}</h2>
         <Flourish />
 
@@ -176,36 +178,42 @@ export default function RecipeOptionsModal({ recipe, onClose, onUpdateRecipe, on
             <button type="button" className="recipe-option-row" onClick={() => { triggerHaptic(15); onClose(); onEdit(recipe); }}>
               <Pencil size={18} />
               <span>{t("modals.recipeOptions.edit")}</span>
+              <HapticTap />
             </button>
           )}
 
           <button type="button" className="recipe-option-row" onClick={handlePhotoClick} disabled={busy}>
             <Camera size={18} className={busy ? "spin-wand" : ""} />
             <span>{uploading ? t("modals.recipeOptions.uploadingPhoto") : crop.preparing ? t("photoCrop.preparing") : t("modals.recipeOptions.addPhoto")}</span>
+            <HapticTap />
           </button>
 
           {hasOwnPhoto(recipe) && (
             <button type="button" className="recipe-option-row recipe-option-recrop" onClick={handleRecropClick} disabled={busy}>
               <Crop size={18} />
               <span>{t("photoCrop.recrop")}</span>
+              <HapticTap />
             </button>
           )}
 
           <button type="button" className="recipe-option-row" onClick={handleGenerateAI} disabled={generating}>
             <Sparkles size={18} className={generating ? "spin-wand" : ""} />
             <span>{generating ? t("modals.recipeOptions.generating") : t("modals.recipeOptions.generateAI")}</span>
+            <HapticTap />
           </button>
 
           {recipe.imageUrl && (
             <button type="button" className="recipe-option-row" onClick={handleRemoveImage}>
               <ImageOff size={18} />
               <span>{t("modals.recipeOptions.removeImage")}</span>
+              <HapticTap />
             </button>
           )}
 
           <button type="button" className="recipe-option-row danger" onClick={handleDelete}>
             <Trash2 size={18} />
             <span>{t("modals.recipeOptions.delete")}</span>
+            <HapticTap />
           </button>
         </div>
 

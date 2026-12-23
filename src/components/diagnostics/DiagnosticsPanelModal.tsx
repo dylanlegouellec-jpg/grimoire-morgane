@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { X, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
 import { SUPABASE_READY } from "../../constants";
 import { copyText, triggerHaptic } from "../../utils/helpers";
@@ -28,6 +28,8 @@ import { getOfflineQueueSize } from "../../utils/offlineQueue";
 import { clearImageCaches, getImageCacheEntryCounts } from "../../utils/imageCache";
 import { storeOnboardingCompleted } from "../../utils/localSettings";
 import { getDevLogEntries, clearDevLog, subscribeDevLog, getPreviousSessionErrors, clearPreviousSessionErrors, type DevLogLevel } from "../../utils/devLog";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 /* ------------------------------------------------------------------ */
 /*  PANNEAU DE DIAGNOSTICS & MODE DÉVELOPPEUR                          */
@@ -129,6 +131,7 @@ function ConfirmButton({ label, armedLabel, onConfirm, danger }: ConfirmButtonPr
       }}
     >
       <span className="ios-row-title">{armed ? armedLabel : label}</span>
+      <HapticTap />
     </button>
   );
 }
@@ -304,7 +307,7 @@ export default function DiagnosticsPanelModal({ onClose, showToast, onResetOnboa
           {...MODAL_SHEET_MOTION}
           {...sheet.panHandlers}
         >
-          <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+          <CloseButton onClick={onClose} aria-label={t("common.close")} />
           <motion.div style={sheet.contentStyle}>
             <h2 className="dropcap-title">{t("diagnostics.title")}</h2>
             <Flourish />
@@ -340,6 +343,7 @@ export default function DiagnosticsPanelModal({ onClose, showToast, onResetOnboa
               <button type="button" className="ios-row" onClick={runUpdateCheck} disabled={checkingUpdates}>
                 <span className="ios-row-icon"><RefreshCw size={16} /></span>
                 <span className="ios-row-title">{t("diagnostics.checkUpdates")}</span>
+                <HapticTap />
               </button>
               <ConfirmButton
                 label={t("diagnostics.forceUpdate")}
@@ -348,6 +352,7 @@ export default function DiagnosticsPanelModal({ onClose, showToast, onResetOnboa
               />
               <button type="button" className="ios-row" onClick={copyReport}>
                 <span className="ios-row-title">{t("diagnostics.copyReport")}</span>
+                <HapticTap />
               </button>
             </div>
             <p className="hint code-intro">{t("diagnostics.forceUpdateHint")}</p>
@@ -452,6 +457,7 @@ export default function DiagnosticsPanelModal({ onClose, showToast, onResetOnboa
                   <button type="button" className="ios-row" onClick={testLatency} disabled={testingLatency}>
                     <span className="ios-row-icon"><RefreshCw size={16} /></span>
                     <span className="ios-row-title">{t("diagnostics.testLatency")}</span>
+                    <HapticTap />
                   </button>
                 </div>
               </>
@@ -470,9 +476,11 @@ export default function DiagnosticsPanelModal({ onClose, showToast, onResetOnboa
             <div className="ios-group">
               <button type="button" className="ios-row" onClick={forceResync} disabled={flushing}>
                 <span className="ios-row-title">{t("diagnostics.forceResync")}</span>
+                <HapticTap />
               </button>
               <button type="button" className="ios-row" onClick={() => window.location.reload()}>
                 <span className="ios-row-title">{t("diagnostics.reloadApp")}</span>
+                <HapticTap />
               </button>
             </div>
 

@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { ArrowUpDown, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { ArrowUpDown, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -8,6 +8,8 @@ import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "../common/Flourish";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 interface MealSectionOptionsModalProps {
   mealLabel: string;
@@ -75,7 +77,7 @@ export default function MealSectionOptionsModal({ mealLabel, reorderMode, onTogg
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{mealLabel}</h2>
         <Flourish />
 
@@ -83,21 +85,25 @@ export default function MealSectionOptionsModal({ mealLabel, reorderMode, onTogg
           <button type="button" className="recipe-option-row" onClick={handleAddMeal}>
             <Plus size={18} />
             <span>{t("planning.addMealSectionOption")}</span>
+            <HapticTap />
           </button>
 
           <button type="button" className="recipe-option-row" onClick={handleToggleReorder}>
             <ArrowUpDown size={18} />
             <span>{t(reorderMode ? "planning.reorderModeOff" : "planning.reorderModeOn")}</span>
+            <HapticTap />
           </button>
 
           <button type="button" className="recipe-option-row" onClick={handleMoveSection}>
             <RefreshCw size={18} />
             <span>{t("planning.moveSectionOption")}</span>
+            <HapticTap />
           </button>
 
           <button type="button" className="recipe-option-row danger" onClick={handleDeleteSection}>
             <Trash2 size={18} />
             <span>{t("planning.deleteSectionOption", { meal: mealLabel })}</span>
+            <HapticTap />
           </button>
         </div>
       </motion.div>

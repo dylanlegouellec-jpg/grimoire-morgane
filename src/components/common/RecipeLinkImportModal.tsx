@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, PenLine, Search, X } from "lucide-react";
+import { Check, Copy, PenLine, Search } from "lucide-react";
 import { motion } from "motion/react";
 import { fetchCaptionFromLink } from "../../utils/recipeLinkImportClient";
 import { copyText } from "../../utils/helpers";
@@ -10,6 +10,7 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
+import CloseButton from "./CloseButton";
 
 interface RecipeLinkImportModalProps {
   onClose: () => void;
@@ -77,7 +78,7 @@ export default function RecipeLinkImportModal({ onClose, onCreateRecipe }: Recip
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{t("modals.linkImport.title")}</h2>
         <Flourish />
 

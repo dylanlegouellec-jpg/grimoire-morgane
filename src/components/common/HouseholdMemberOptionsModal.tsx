@@ -10,6 +10,8 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
+import HapticTap from "./HapticTap";
+import CloseButton from "./CloseButton";
 
 interface HouseholdMemberLike {
   role: string;
@@ -86,7 +88,7 @@ export default function HouseholdMemberOptionsModal({ member, householdId, onClo
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{name}</h2>
         <Flourish />
 
@@ -96,6 +98,7 @@ export default function HouseholdMemberOptionsModal({ member, householdId, onClo
               <button type="button" className="recipe-option-row" onClick={handleChangeRole} disabled={busy}>
                 {isAdmin ? <User size={18} /> : <Shield size={18} />}
                 <span>{isAdmin ? t("household.demoteToMember") : t("household.promoteToAdmin")}</span>
+                <HapticTap />
               </button>
               <button
                 type="button"
@@ -105,6 +108,7 @@ export default function HouseholdMemberOptionsModal({ member, householdId, onClo
               >
                 <X size={18} />
                 <span>{t("household.removeMember")}</span>
+                <HapticTap />
               </button>
             </>
           ) : (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -8,6 +8,7 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
+import CloseButton from "./CloseButton";
 
 interface LeaveHouseholdConfirmModalProps {
   householdName: string;
@@ -55,7 +56,7 @@ export default function LeaveHouseholdConfirmModal({ householdName, onConfirm, o
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{t("household.leaveTitle")}</h2>
         <Flourish />
         <p className="hint recipe-options-error" style={{ display: "flex", alignItems: "center", gap: 8, fontStyle: "normal" }}>

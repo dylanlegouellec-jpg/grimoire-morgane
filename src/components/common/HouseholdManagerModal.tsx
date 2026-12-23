@@ -12,6 +12,7 @@ import HouseholdOptionsModal from "./HouseholdOptionsModal";
 import HouseholdMemberOptionsModal from "./HouseholdMemberOptionsModal";
 import LeaveHouseholdConfirmModal from "./LeaveHouseholdConfirmModal";
 import type { Household } from "../../utils/auth";
+import HapticTap from "./HapticTap";
 
 // Ligne renvoyée par les RPC de gestion de foyer (get_household_members,
 // get_pending_requests...) — champs exacts définis côté SQL, pas encore
@@ -51,6 +52,7 @@ function HouseholdRow({ household, active, pressDuration, onSelect, onOpenOption
     >
       <Home size={16} />
       <span className="theme-pill-label">{household.name}</span>
+      <HapticTap />
     </button>
   );
 }
@@ -357,6 +359,7 @@ export default function HouseholdManagerModal({
               />
               <button type="button" className="seal seal-gold" onClick={handleCreateHousehold} disabled={creating || !newHouseholdName.trim()}>
                 <Plus size={16} /> {creating ? t("household.creating") : t("household.create")}
+                <HapticTap />
               </button>
             </div>
           ) : (
@@ -382,6 +385,7 @@ export default function HouseholdManagerModal({
           />
           <button type="button" className="seal seal-gold" onClick={handleJoin} disabled={joining || !joinInput.trim()}>
             <Users size={16} /> {joining ? t("household.joinSending") : t("household.joinButton")}
+            <HapticTap />
           </button>
         </div>
         {joinError && <p className="recipe-options-error">{joinError}</p>}
@@ -407,6 +411,7 @@ export default function HouseholdManagerModal({
                   <input type="text" value={inviteLink} readOnly className="household-email-input" onClick={(e) => e.currentTarget.select()} />
                   <button type="button" className="seal seal-gold" onClick={copyInviteLink}>
                     <Copy size={16} /> {t("household.copyLink")}
+                    <HapticTap />
                   </button>
                 </div>
               </div>
@@ -492,6 +497,7 @@ export default function HouseholdManagerModal({
           />
           <button type="button" className="seal seal-gold" onClick={handleAddMember} disabled={addBusy || !email.trim()}>
             <UserPlus size={16} /> {addBusy ? t("household.adding") : t("household.add")}
+            <HapticTap />
           </button>
         </div>
         {addStatus && (

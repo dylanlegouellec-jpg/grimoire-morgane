@@ -29,6 +29,8 @@ import {
   toggleCookTimer,
   useCookTimers,
 } from "../../utils/cookTimers";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 // Lecture à voix haute : API native du navigateur, absente de certains
 // navigateurs intégrés (et de jsdom) — l'appui long sur une étape ne fait
@@ -329,7 +331,7 @@ export default function CookMode({ recipe, onClose, pressDuration = 750, onUpdat
             />
           )}
         </AnimatePresence>
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={22} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} size={22} />
         {/* Deux colonnes en paysage (voir cookmode.css) ; en portrait, ces
             enveloppes sont en display: contents — mise en page inchangée. */}
         <div className="cookmode-side">
@@ -349,6 +351,7 @@ export default function CookMode({ recipe, onClose, pressDuration = 750, onUpdat
                     >
                       <span className="cookmode-timer-label">{timer.label}</span>
                       <span className="cookmode-timer-time">{time}</span>
+                      <HapticTap />
                     </button>
                     {isDone ? (
                       <button type="button" className="cookmode-timer-action" onClick={() => removeCookTimer(timer.key)} aria-label={t("cookExtras.timers.remove")}>
@@ -378,6 +381,7 @@ export default function CookMode({ recipe, onClose, pressDuration = 750, onUpdat
               onClick={() => { triggerHaptic(10); setShowIngredients((v) => !v); }}
             >
               {t("cookMode.ingredients")} {showIngredients ? "▲" : "▼"}
+              <HapticTap />
             </button>
             <PortionBadge
               value={servings}
@@ -428,11 +432,11 @@ export default function CookMode({ recipe, onClose, pressDuration = 750, onUpdat
 
           {groups.length > 1 && (
             <div className="group-nav">
-              <button type="button" className="group-nav-btn" onClick={goPrevGroup} disabled={groupIndex === 0} aria-label={t("cookMode.previousGroup")}>◀</button>
+              <button type="button" className="group-nav-btn" onClick={goPrevGroup} disabled={groupIndex === 0} aria-label={t("cookMode.previousGroup")}>◀<HapticTap /></button>
               <span className="group-nav-label">
                 {currentGroup.title ? translateRecipeText(currentGroup.title, language) : t("cookMode.group", { index: groupIndex + 1 })} <em>({groupIndex + 1}/{groups.length})</em>
               </span>
-              <button type="button" className="group-nav-btn" onClick={goNextGroup} disabled={groupIndex === groups.length - 1} aria-label={t("cookMode.nextGroup")}>▶</button>
+              <button type="button" className="group-nav-btn" onClick={goNextGroup} disabled={groupIndex === groups.length - 1} aria-label={t("cookMode.nextGroup")}>▶<HapticTap /></button>
             </div>
           )}
           {groups.length === 1 && currentGroup.title && (

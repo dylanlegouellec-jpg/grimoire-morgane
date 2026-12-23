@@ -29,6 +29,8 @@ import Switch from "../common/Switch";
 import SegmentedControl from "../common/SegmentedControl";
 import CookbookDocument from "./CookbookDocument";
 import type { Recipe } from "../../hooks/useRecipes";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 // Même détection que ShareRecipeModal.jsx (doExportPDF) — dupliquée plutôt
 // qu'extraite en commun : ce petit test tient en une ligne et ShareRecipeModal
@@ -337,7 +339,7 @@ export default function CookbookBuilderModal({ recipes, onClose, showToast }: Co
           {...MODAL_SHEET_MOTION}
           {...sheet.panHandlers}
         >
-          <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+          <CloseButton onClick={onClose} aria-label={t("common.close")} />
           <motion.div style={sheet.contentStyle}>
             <h2 className="dropcap-title">{t("cookbook.title")}</h2>
             <Flourish />
@@ -377,6 +379,7 @@ export default function CookbookBuilderModal({ recipes, onClose, showToast }: Co
                     <button key={r.id} type="button" className="ios-row" onClick={() => toggleManualId(r.id)}>
                       <span className="ios-row-title">{translateRecipeText(r.title, language)}</span>
                       {checked && <Check size={18} className="ios-row-check" />}
+                      <HapticTap />
                     </button>
                   );
                 })}
@@ -524,6 +527,7 @@ export default function CookbookBuilderModal({ recipes, onClose, showToast }: Co
               <button type="button" className="cookbook-export-tile" onClick={doOpenPreview} disabled={generatingPdf}>
                 <Eye size={22} />
                 <span>{t("cookbook.livePreview")}</span>
+                <HapticTap />
               </button>
               <button type="button" className="cookbook-export-tile" onClick={doPrint} disabled={generatingPdf}>
                 <Printer size={22} />

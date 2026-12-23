@@ -19,6 +19,7 @@ import type { MealPlanEntry } from "../../hooks/useMealPlan";
 import type { ViewScope } from "../../utils/localSettings";
 import type { MealEntryLike } from "./PlanningMealItem";
 import { EASE_OUT, SCOPE_SWITCH_DURATION_S, SCOPE_SWITCH_SLIDE_PX } from "../../constants/motion";
+import HapticTap from "../common/HapticTap";
 
 /* ------------------------------------------------------------------ */
 /*  PLANIFICATION — vue chronologique par semaine, un jour par bloc,      */
@@ -321,10 +322,12 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
           <div className="planning-week-date-group">
             <button type="button" className="planning-week-arrow" onClick={goPrevWeek} aria-label={t("planning.prevWeek")}>
               <ChevronLeft size={18} />
+              <HapticTap />
             </button>
             <span className="planning-week-range">{formatWeekRange(weekStart, language)}</span>
             <button type="button" className="planning-week-arrow" onClick={goNextWeek} aria-label={t("planning.nextWeek")}>
               <ChevronRight size={18} />
+              <HapticTap />
             </button>
           </div>
           <SegmentedControl
@@ -454,6 +457,7 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
         <BodyPortal>
           <button type="button" className="fab" onClick={openAddFab} aria-label={t("planning.addMealFab")}>
             <Plus size={22} />
+            <HapticTap />
           </button>
         </BodyPortal>
       )}

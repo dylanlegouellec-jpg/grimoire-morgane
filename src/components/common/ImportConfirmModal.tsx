@@ -1,4 +1,3 @@
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
@@ -7,6 +6,7 @@ import { useTranslation } from "../../contexts/LanguageContext";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
+import CloseButton from "./CloseButton";
 
 interface ImportConfirmModalProps {
   recipe: { title: string };
@@ -30,7 +30,7 @@ export default function ImportConfirmModal({ recipe, onConfirm, onCancel }: Impo
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onCancel} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onCancel} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{t("modals.importConfirm.title")}</h2>
         <Flourish />
         <p className="hint" style={{ fontStyle: "normal" }}>

@@ -4,6 +4,7 @@ import { getStoredSoundEffects, storeSoundEffects, getStoredHapticFeedback, stor
 import { playClickSound } from "../../utils/audioUtils";
 import { triggerHaptic, triggerHapticFeedback, hapticsDiagnostic } from "../../utils/haptics";
 import Flourish from "./Flourish";
+import HapticTap from "./HapticTap";
 import SegmentedControl from "./SegmentedControl";
 import Switch from "./Switch";
 import { PRESS_DURATION_OPTIONS } from "./pressDuration";
@@ -122,6 +123,7 @@ export default function AccessibilitySettingsModal({
         <div className="settings-row settings-row-test">
           <button type="button" className="link-btn" onClick={(e) => testHaptic(e.currentTarget)}>
             {t("settings.hapticTest")}
+            <HapticTap />
           </button>
           {hapticTestResult && <span className="settings-row-sub" role="status">{hapticTestResult}</span>}
         </div>

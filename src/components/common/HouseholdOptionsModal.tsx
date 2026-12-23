@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, Check, Trash2, X } from "lucide-react";
+import { AlertTriangle, Check, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { triggerHaptic } from "../../utils/helpers";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -10,6 +10,8 @@ import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
 import type { Household } from "../../utils/auth";
+import HapticTap from "./HapticTap";
+import CloseButton from "./CloseButton";
 
 interface HouseholdOptionsModalProps {
   household: Household;
@@ -77,7 +79,7 @@ export default function HouseholdOptionsModal({ household, onClose, onRename, on
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{household.name}</h2>
         <Flourish />
 
@@ -92,6 +94,7 @@ export default function HouseholdOptionsModal({ household, onClose, onRename, on
           />
           <button type="button" className="seal seal-gold" onClick={handleRename} disabled={saving || !name.trim()}>
             <Check size={16} /> {saving ? "…" : t("modals.householdOptions.rename")}
+            <HapticTap />
           </button>
         </div>
 
@@ -105,6 +108,7 @@ export default function HouseholdOptionsModal({ household, onClose, onRename, on
             >
               <Trash2 size={18} />
               <span>{isOnlyHousehold ? t("modals.householdOptions.cannotDeleteOnly") : t("modals.householdOptions.delete")}</span>
+              <HapticTap />
             </button>
           ) : (
             <>

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { CheckSquare, ShoppingBasket, Square, X } from "lucide-react";
+import { CheckSquare, ShoppingBasket, Square } from "lucide-react";
 import { FILTERS } from "../../constants";
 import { normalize, categoryClass, categoryLabel } from "../../utils/helpers";
 import { triggerHaptic } from "../../utils/haptics";
@@ -13,6 +13,8 @@ import Seal from "../common/Seal";
 import { useTranslation } from "../../contexts/LanguageContext";
 import type { Recipe } from "../../hooks/useRecipes";
 import { compareFr } from "../../utils/intlCache";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 interface RecipePickerModalProps {
   recipes: Recipe[];
@@ -76,7 +78,7 @@ export default function RecipePickerModal({ recipes, onGenerate, onClose }: Reci
             bouton "Générer la liste" est son dernier enfant, en sticky
             flottant (voir plus bas), pas un pied de page séparé. */}
         <div className="recipe-picker-header">
-          <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+          <CloseButton onClick={onClose} aria-label={t("common.close")} />
           <h2 className="dropcap-title">{t("shopping.generateFromRecipes")}</h2>
           <Flourish />
 
@@ -103,6 +105,7 @@ export default function RecipePickerModal({ recipes, onGenerate, onClose }: Reci
                     />
                   )}
                   {t(`filters.${f.key}`)}
+                  <HapticTap />
                 </button>
               );
             })}

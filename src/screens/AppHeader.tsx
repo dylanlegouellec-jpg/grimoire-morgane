@@ -5,6 +5,7 @@ import { getCachedProfile, getProfile } from "../utils/profile";
 import { useTranslation } from "../contexts/LanguageContext";
 import UpdateBanner from "../components/common/UpdateBanner";
 import type { HouseholdApiUser } from "./appShellTypes";
+import HapticTap from "../components/common/HapticTap";
 
 /* ------------------------------------------------------------------ */
 /*  En-tête de l'écran principal : bouton des Réglages (photo de profil  */
@@ -64,6 +65,7 @@ export default function AppHeader({ user, connectionStatus, onRetryConnection, o
       ) : (
         <Settings size={20} />
       )}
+      <HapticTap />
     </button>
     <h1>Le Grimoire de Morgane</h1>
     <p className="subtitle">{t("app.subtitle")}</p>
@@ -73,6 +75,7 @@ export default function AppHeader({ user, connectionStatus, onRetryConnection, o
         {onRetryConnection && (
           <button type="button" className="offline-banner-retry" onClick={() => { triggerHaptic(10); onRetryConnection(); }}>
             {t("app.offlineRetry")}
+            <HapticTap />
           </button>
         )}
       </p>

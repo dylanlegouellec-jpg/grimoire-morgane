@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
 import { useTranslation } from "../../contexts/LanguageContext";
@@ -8,6 +7,7 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 import PortionWheel from "../recipe/PortionWheel";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
+import CloseButton from "./CloseButton";
 
 interface WheelColumn {
   key: string;
@@ -70,7 +70,7 @@ export default function WheelPickerModal({ title, hint, columns, onSave, onClose
         onClick={(e) => e.stopPropagation()}
         {...MODAL_SHEET_MOTION}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{title}</h2>
         <Flourish />
         {hint && <p className="hint" style={{ fontStyle: "normal" }}>{hint}</p>}

@@ -5,6 +5,7 @@ import { EASE_OUT } from "../../constants/motion";
 import { CODE_DOCS, CODE_GROUPS, CODE_OVERVIEW, groupOfPath, shortRole } from "../../constants/codeMap";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { triggerHaptic } from "../../utils/helpers";
+import HapticTap from "../common/HapticTap";
 
 /* ------------------------------------------------------------------ */
 /*  CODE DE L'APP — section du Panneau de Diagnostics                    */
@@ -52,6 +53,7 @@ function Disclosure({ className = "", header, children, defaultOpen = false }: D
       >
         {header(open)}
         <ChevronDown size={16} className={`code-chevron ${open ? "open" : ""}`} aria-hidden="true" />
+        <HapticTap />
       </button>
       <AnimatePresence initial={false}>
         {open && (

@@ -15,6 +15,8 @@ import CalendarPicker from "./CalendarPicker";
 import type { Recipe } from "../../hooks/useRecipes";
 import type { MealPlanEntry } from "../../hooks/useMealPlan";
 import { compareFr } from "../../utils/intlCache";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 type Step = "date" | "meal" | "recipe";
 
@@ -161,15 +163,17 @@ export default function AddMealModal({
           // Pas de "retour" en édition : date et moment sont figés, cette
           // étape recette est la seule — juste fermer, dans le coin GAUCHE
           // (voir .meal-course-select ci-dessous, qui garde le droit).
-          <button className="modal-back" onClick={onClose} aria-label={t("common.close")}>
+          <button className="modal-back" onClick={() => { triggerHaptic(10); onClose(); }} aria-label={t("common.close")}>
             <X size={20} />
+            <HapticTap />
           </button>
         ) : !isFirstStep ? (
           <button className="modal-back" onClick={goBack}>
             <ChevronLeft size={20} /> {backLabels[step]}
+            <HapticTap />
           </button>
         ) : (
-          <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+          <CloseButton onClick={onClose} aria-label={t("common.close")} />
         )}
         {step === "recipe" && mealType && mealTypeHasCourse(mealType) && (
           // <option> ne peut pas rendre une icône lucide (contenu texte
@@ -220,6 +224,7 @@ export default function AddMealModal({
                   icon={m.vectorIcon}
                 />
                 <span className="ios-row-title">{t(`mealTypes.${m.key}`)}</span>
+                <HapticTap />
               </button>
             ))}
           </div>

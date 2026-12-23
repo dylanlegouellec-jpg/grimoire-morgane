@@ -9,6 +9,7 @@ import BodyPortal from "../common/BodyPortal";
 import type { Recipe } from "../../hooks/useRecipes";
 import { inkOriginFromElement, type InkOrigin } from "./form/createAnimations";
 import { ENTER_STAGGER_MAX_INDEX, ENTER_STAGGER_MS, FILTER_EXIT_MS } from "../../constants/motion";
+import HapticTap from "../common/HapticTap";
 
 interface RecipesViewProps {
   recipes: Recipe[];
@@ -199,10 +200,12 @@ export default function RecipesView({
           <div className="recipes-welcome-actions">
             <button type="button" className="seal seal-gold" onClick={(e) => { triggerHaptic(15); onAddRequest(inkOriginFromElement(e.currentTarget)); }}>
               <Plus size={16} aria-hidden="true" /> {t("recipes.welcome.add")}
+              <HapticTap />
             </button>
             {onImportRequest && (
               <button type="button" className="seal" onClick={onImportRequest}>
                 {t("recipes.welcome.import")}
+                <HapticTap />
               </button>
             )}
           </div>
@@ -240,6 +243,7 @@ export default function RecipesView({
       <BodyPortal>
         <motion.button className="fab" aria-label={t("recipes.addRecipe")} whileTap={{ scale: 0.88 }} onClick={(e) => { triggerHaptic(15); onAddRequest(inkOriginFromElement(e.currentTarget)); }}>
           <Plus size={22} />
+          <HapticTap />
         </motion.button>
       </BodyPortal>
     </div>

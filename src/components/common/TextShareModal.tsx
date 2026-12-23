@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react";
-import { Copy, X } from "lucide-react";
+import { Copy } from "lucide-react";
 import { motion } from "motion/react";
 import { copyText } from "../../utils/helpers";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -8,6 +8,7 @@ import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Seal from "./Seal";
+import CloseButton from "./CloseButton";
 
 interface TextShareModalProps {
   title: string;
@@ -38,7 +39,7 @@ export default function TextShareModal({ title, text, onClose }: TextShareModalP
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{title}</h2>
         <p className="hint" style={{ margin: "4px 0 12px" }}>{t("modals.textShare.hint")}</p>
         <textarea ref={ref} className="share-textarea" readOnly value={text} rows={8} onClick={(e) => e.currentTarget.select()} />

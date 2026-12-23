@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { getWheelRange } from "../../utils/templateParser";
 import PortionWheel from "../recipe/PortionWheel";
@@ -7,6 +6,7 @@ import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motio
 import { useTranslation } from "../../contexts/LanguageContext";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import type { ShoppingItem } from "../../hooks/useShoppingLists";
+import CloseButton from "./CloseButton";
 
 interface QuantityWheelModalProps {
   item: ShoppingItem;
@@ -41,7 +41,7 @@ export default function QuantityWheelModal({ item, onChange, onClose }: Quantity
         onClick={(e) => e.stopPropagation()}
         {...MODAL_SHEET_MOTION}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{item.name}</h2>
         <p className="hint" style={{ fontStyle: "normal" }}>{t("modals.quantityWheel.hint", { unit: item.unit ? ` (${item.unit})` : "" })}</p>
         <div className="qty-wheel-wrap">

@@ -5,29 +5,20 @@
 /*  vibreur matériel — couverte ici, disponible sur Android/Chrome/Edge   */
 /*  et la plupart des navigateurs basés sur Blink.                        */
 /*                                                                        */
-/*  MISE À JOUR : depuis iOS 18, un petit « clic » réel est possible via  */
-/*  un interrupteur natif invisible (voir triggerIosTick plus bas) ; le    */
-/*  pulse visuel décrit ci-dessous reste le repli des iOS plus anciens.    */
-/*                                                                        */
-/*  iOS (Safari, et une PWA installée sur iOS) : WebKit n'implémente PAS  */
-/*  l'API Vibration, par choix délibéré de la plateforme — aucune          */
-/*  bibliothèque JS ne peut contourner ça depuis du contenu Web, et il      */
-/*  n'existe à ce jour aucune "API Web Haptics" publique qui donnerait      */
-/*  accès au Taptic Engine depuis une page/PWA. Plutôt que de prétendre     */
-/*  simuler une vraie vibration qu'on ne peut pas produire, le repli ci-    */
-/*  dessous déclenche un micro-retour VISUEL (courte pulsation) sur          */
-/*  l'élément pressé — un substitut perceptif, pas une vibration. Combiné   */
-/*  à l'animation d'enfoncement/rebond de l'appui long (voir RecipeCard.jsx */
-/*  et hooks/useLongPress.js), ça donne quand même une sensation "tactile"  */
-/*  cohérente sur les appareils sans vibreur accessible.                    */
+/*  iPhone : Safari n'implémente PAS l'API Vibration. Le seul « clic » du  */
+/*  Taptic Engine accessible au Web est celui d'un interrupteur natif       */
+/*  (<input type="checkbox" switch>, iOS 18+) :                              */
+/*   - iOS 18 à 26.4 : basculé par programme (triggerIosTick plus bas) ;      */
+/*   - iOS 26.5 et plus : Apple a bloqué cette astuce, seul un VRAI appui du   */
+/*     doigt sur l'interrupteur compte. Les boutons en portent donc un,         */
+/*     transparent : voir components/common/HapticTap.tsx.                       */
+/*  Sinon (iOS plus ancien, hors geste), micro-retour VISUEL (.haptic-pulse).   */
 /*                                                                        */
 /*  Réglage "Retour tactile" (Accessibilité, voir utils/localSettings.js) : */
 /*  coupe les DEUX mécanismes ensemble, vibration réelle et pulse visuel     */
-/*  de repli — sur iPhone, seul le second est perceptible (WebKit n'expose    */
-/*  pas l'API Vibration), donc ne couper que la vibration laisserait ce         */
-/*  réglage sans effet visible sur cette plateforme.                             */
+/*  de repli, ainsi que les interrupteurs transparents de l'iPhone.          */
 /* ------------------------------------------------------------------ */
-import { getStoredHapticFeedback } from "./localSettings";
+import { getStoredHapticFeedback, HAPTIC_SETTING_EVENT } from "./localSettings";
 
 const CAN_VIBRATE = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
 
@@ -74,12 +65,32 @@ const IS_IOS =
 // Version d'iOS : « OS 18_0 like Mac OS X » (iPhone, PWA comprise) ou « Version/18.0 ».
 export const IOS_MAJOR = (() => {
   if (typeof navigator === "undefined") return 0;
-  const m = navigator.userAgent.match(/OS (\d+)_/) || navigator.userAgent.match(/Version\/(\d+)/);
-  return m ? Number(m[1]) : 0;
+  // Le plus grand des deux : depuis iOS 26, Safari fige « OS 18_x » et seul « Version/ » suit.
+  const os = navigator.userAgent.match(/OS (\d+)_/);
+  const version = navigator.userAgent.match(/Version\/(\d+)/);
+  return Math.max(os ? Number(os[1]) : 0, version ? Number(version[1]) : 0);
 })();
 // Interrupteur natif connu du navigateur (Safari 17.4+ expose input.switch).
 const HAS_SWITCH = typeof HTMLInputElement !== "undefined" && "switch" in HTMLInputElement.prototype;
 const IOS_SWITCH_HAPTICS = IS_IOS && IOS_MAJOR >= 18;
+
+/** Faut-il poser un interrupteur transparent sur les boutons (HapticTap) ? */
+export function needsNativeSwitchHaptics(): boolean {
+  return IOS_SWITCH_HAPTICS && !CAN_VIBRATE && getStoredHapticFeedback();
+}
+
+export function subscribeHapticSetting(onChange: () => void): () => void {
+  window.addEventListener(HAPTIC_SETTING_EVENT, onChange);
+  return () => window.removeEventListener(HAPTIC_SETTING_EVENT, onChange);
+}
+
+// Le doigt vient de basculer un interrupteur (HapticTap) : iOS a déjà fait
+// son clic, le triggerHaptic du onClick qui suit ne doit pas le doubler.
+const NATIVE_TICK_WINDOW_MS = 80;
+let lastNativeTick = -Infinity;
+export function markNativeTick(): void {
+  lastNativeTick = performance.now();
+}
 
 function hasUserActivation(): boolean {
   const ua = (typeof navigator !== "undefined" ? (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation : undefined);
@@ -110,7 +121,7 @@ export function triggerIosTick(pattern: VibratePattern = 15): boolean {
   try {
     const ticks = Array.isArray(pattern) ? pattern.filter((_, i) => i % 2 === 0).length : 1;
     const gaps = Array.isArray(pattern) ? pattern : [];
-    tickOnce();
+    if (performance.now() - lastNativeTick > NATIVE_TICK_WINDOW_MS) tickOnce();
     let delay = 0;
     for (let i = 1; i < Math.min(ticks, 3); i++) {
       delay += (gaps[2 * i - 2] || 0) + (gaps[2 * i - 1] || 0);

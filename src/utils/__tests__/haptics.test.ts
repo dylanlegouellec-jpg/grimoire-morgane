@@ -87,3 +87,50 @@ describe("retour haptique", () => {
     expect(clicked).toHaveLength(0);
   });
 });
+
+describe("interrupteur transparent des boutons (HapticTap)", () => {
+  async function renderButton(ua: string, opts: Parameters<typeof loadAs>[1]) {
+    const { triggerHaptic } = await loadAs(ua, opts);
+    // Importés APRÈS loadAs : même instance de React et de haptics.ts.
+    const { createElement } = await import("react");
+    const { render, fireEvent, act } = await import("@testing-library/react");
+    const { default: HapticTap } = await import("../../components/common/HapticTap");
+    const { storeHapticFeedback } = await import("../localSettings");
+    const onClick = vi.fn(() => { triggerHaptic(10); });
+    const onChange = vi.fn();
+    const { container } = render(createElement("form", { onChange }, createElement("button", { type: "button", onClick }, "Plan", createElement(HapticTap))));
+    return { onClick, onChange, fireEvent, act, storeHapticFeedback, tap: () => container.querySelector<HTMLInputElement>(".haptic-tap") };
+  }
+
+  it("iPhone : le bouton réagit une seule fois, sans second clic par programme", async () => {
+    const { tap, onClick, onChange, fireEvent } = await renderButton(IPHONE_18, { activation: true });
+    const clicked = spyLabelClicks();
+    expect(tap()?.hasAttribute("switch")).toBe(true);
+    fireEvent.click(tap()!);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(clicked).toHaveLength(0);
+  });
+
+  it("iPhone : un défilement commencé sur le bouton ne l'active pas", async () => {
+    const { tap, onClick, fireEvent } = await renderButton(IPHONE_18, { activation: true });
+    fireEvent.touchStart(tap()!, { touches: [{ clientX: 10, clientY: 10 }] });
+    fireEvent.touchMove(tap()!, { touches: [{ clientX: 10, clientY: 60 }] });
+    fireEvent.click(tap()!);
+    expect(onClick).not.toHaveBeenCalled();
+    fireEvent.touchStart(tap()!, { touches: [{ clientX: 10, clientY: 10 }] });
+    fireEvent.click(tap()!);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("iPhone : disparaît dès que le réglage est coupé", async () => {
+    const { tap, act, storeHapticFeedback } = await renderButton(IPHONE_18, { activation: true });
+    act(() => storeHapticFeedback(false));
+    expect(tap()).toBeNull();
+  });
+
+  it("Android : aucun interrupteur ajouté", async () => {
+    const { tap } = await renderButton(ANDROID, { vibrate: vi.fn(() => true) });
+    expect(tap()).toBeNull();
+  });
+});

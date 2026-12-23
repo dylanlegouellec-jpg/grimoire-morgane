@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { CalendarSync, Pencil, Trash2, X } from "lucide-react";
+import { CalendarSync, Pencil, Trash2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -8,6 +8,8 @@ import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "../common/Flourish";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 interface MealOptionsModalProps {
   label: string;
@@ -61,7 +63,7 @@ export default function MealOptionsModal({ label, onClose, onEdit, onDelete, onM
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{label}</h2>
         <Flourish />
 
@@ -69,18 +71,21 @@ export default function MealOptionsModal({ label, onClose, onEdit, onDelete, onM
           <button type="button" className="recipe-option-row" onClick={handleEdit}>
             <Pencil size={18} />
             <span>{t("planning.editMealOption")}</span>
+            <HapticTap />
           </button>
 
           {onMove && (
             <button type="button" className="recipe-option-row" onClick={handleMove}>
               <CalendarSync size={18} />
               <span>{t("planningMove.moveOption")}</span>
+              <HapticTap />
             </button>
           )}
 
           <button type="button" className="recipe-option-row danger" onClick={handleDelete}>
             <Trash2 size={18} />
             <span>{t("planning.deleteMealOption")}</span>
+            <HapticTap />
           </button>
         </div>
       </motion.div>
