@@ -1,0 +1,62 @@
+/* ------------------------------------------------------------------ */
+/*  RÉGLAGES SUR ORDINATEUR — vraie fenêtre centrée : menu à gauche,     */
+/*  réglage choisi à droite, chacun avec son propre défilement.           */
+/*  La classe .settings-desktop est posée par SecretSettingsModal.tsx      */
+/*  (DESKTOP_SETTINGS_QUERY) : aucune @media ici, et rien ne change sur     */
+/*  téléphone.                                                               */
+/* ------------------------------------------------------------------ */
+.settings-desktop-backdrop { align-items: center; padding: 24px; }
+.modal.settings-desktop {
+  display: grid; grid-template-columns: 290px minmax(0, 1fr);
+  width: 100%; max-width: 1040px;
+  height: min(760px, 100%); max-height: 100%;
+  padding: 0; overflow: hidden;
+  border-radius: 18px; border: 1px solid var(--line); border-top: 3px solid var(--gold);
+  box-shadow: 0 0 0 1px rgba(179,135,42,0.18), 0 24px 70px rgba(20,14,4,0.45);
+}
+.settings-desktop-nav, .settings-desktop-pane {
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+.settings-desktop-nav { padding: 20px 14px 24px; border-right: 1px solid var(--line); }
+/* Contenu centré, 620px de large au plus. */
+.settings-desktop-pane { padding: 26px max(40px, calc((100% - 620px) / 2)) 40px; background: var(--parchment); }
+
+/* Fenêtres ouvertes depuis les Réglages (profil…) : centrées elles aussi. */
+.settings-desktop .modal-backdrop { align-items: center; }
+.settings-desktop .modal-backdrop > .modal { border-radius: 18px; }
+.settings-desktop .modal-swipeable::before { display: none; }
+
+/* --- Menu de gauche --- */
+.settings-desktop-nav > div > .dropcap-title { margin: 0 8px 14px; font-size: 1.2rem; }
+.settings-desktop-nav .flourish { display: none; }
+.settings-desktop-nav .ios-group-title { margin: 18px 10px 4px; font-size: 0.62rem; }
+.settings-desktop-nav .ios-group { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.settings-desktop-nav .ios-row { padding: 8px 10px; border-radius: 10px; transition: background 0.15s ease; }
+.settings-desktop-nav .ios-group .ios-row + .ios-row { border-top: none; margin-top: 2px; }
+.settings-desktop-nav .ios-row[aria-current="page"] { background: var(--chrome); color: var(--gold-light); }
+.settings-desktop-nav .ios-chevron { display: none; }
+.settings-desktop-nav .ios-row-danger { justify-content: flex-start; gap: 10px; }
+.settings-desktop-nav .hint { margin: 0 10px 4px !important; overflow-wrap: anywhere; }
+@media (hover: hover) {
+  .settings-desktop-nav .ios-row:not([aria-current="page"]):hover { background: var(--surface-strong); }
+}
+
+/* Carte de profil : sur une ligne, photo à gauche. */
+.settings-desktop-nav .profile-card {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 12px; row-gap: 0;
+  align-items: center; text-align: left; padding: 0 8px 6px;
+}
+.settings-desktop-nav .profile-card-avatar-wrap { grid-row: 1 / span 2; width: 52px; height: 52px; }
+.settings-desktop-nav .profile-card-avatar { width: 52px; height: 52px; }
+.settings-desktop-nav .connection-status-dot { width: 13px; height: 13px; bottom: 0; right: 0; }
+.settings-desktop-nav .profile-card-name { margin: 0; font-size: 0.92rem; text-align: left; align-self: end; overflow-wrap: anywhere; }
+.settings-desktop-nav .profile-card-email { font-size: 0.74rem; align-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-desktop-nav .profile-card-edit-btn { grid-column: 1 / -1; margin-top: 10px; }
+.settings-desktop-nav .profile-card-edit-btn .seal { width: 100%; justify-content: center; padding-top: 7px; padding-bottom: 7px; }
+
+/* --- Réglage affiché à droite --- */
+/* La marge du haut (écrite dans le composant) laissait la place du bouton
+   « Réglages » de retour, absent ici. */
+.settings-desktop-pane .dropcap-title { margin-top: 0 !important; padding-right: 30px; font-size: 1.45rem; }
+.settings-desktop-pane .hero-preview-big .detail-hero.hero-preview-hero { max-width: 380px; margin: 0 auto; }
+.settings-desktop-pane .hero-swatch-row { flex-wrap: wrap; justify-content: center; overflow: visible; }
