@@ -5,21 +5,21 @@ const prompt = (title: string, ingredients: string[] = [], category = "Sucré", 
 
 describe("description envoyée à l'IA", () => {
   it("donne la bonne forme au plat, avec ses parfums en anglais", () => {
-    expect(prompt("brownie au chocolat")).toMatch(/square brownies.*chocolate/);
-    expect(prompt("Cake citron / pavot")).toMatch(/loaf cake.*lemon and poppy seeds/);
+    expect(prompt("brownie au chocolat")).toMatch(/chocolate brownies, square/);
+    expect(prompt("Cake citron / pavot")).toMatch(/lemon and poppy seeds loaf cake/);
     expect(prompt("Nutella mug cake")).toMatch(/coffee mug/);
-    expect(prompt("bûche vanille / framboise")).toMatch(/Yule log.*raspberries and vanilla/);
-    expect(prompt("Madeleines chèvre / chorizo", [], "Salé")).toMatch(/madeleines.*chorizo and goat cheese/);
+    expect(prompt("bûche vanille / framboise")).toMatch(/raspberries and vanilla.*yule log/);
+    expect(prompt("Madeleines chèvre / chorizo", [], "Salé")).toMatch(/chorizo and goat cheese.*madeleines/);
     expect(prompt("madelaine")).toMatch(/madeleines/);
-    expect(prompt("pains au lait")).toMatch(/milk bread rolls/);
+    expect(prompt("pains au lait")).toMatch(/bread rolls/);
   });
 
   it("plat inconnu : garde le titre et s'aide des ingrédients visibles", () => {
-    expect(prompt("Délice de mamie", ["Farine", "Œufs", "Framboises"])).toMatch(/Délice de mamie.*raspberries/);
+    expect(prompt("Délice de mamie", ["Farine", "Œufs", "Framboises"])).toMatch(/raspberries Délice de mamie/);
   });
 
   it("ne confond pas chocolat blanc et chocolat, ni pomme et pomme de terre", () => {
-    expect(prompt("mousse chocolat blanc")).not.toMatch(/and chocolate|with chocolate/);
+    expect(prompt("mousse chocolat blanc")).not.toMatch(/and chocolate|of chocolate/);
     expect(prompt("gratin de pommes de terre", [], "Salé")).not.toMatch(/apple/);
   });
 
