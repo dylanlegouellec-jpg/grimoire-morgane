@@ -8,6 +8,7 @@ import { useTranslation } from "../../contexts/LanguageContext";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import useMediaQuery from "../../hooks/useMediaQuery";
 import useLongPress from "../../hooks/useLongPress";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "./Flourish";
@@ -24,6 +25,10 @@ import HouseholdManagerModal from "./HouseholdManagerModal";
 import type { Household } from "../../utils/auth";
 import HapticTap from "./HapticTap";
 import CloseButton from "./CloseButton";
+
+// Ordinateur ou tablette : menu et réglage côte à côte (settingsDesktop.css).
+// La hauteur minimale écarte les téléphones couchés.
+const DESKTOP_SETTINGS_QUERY = "(min-width: 860px) and (min-height: 501px)";
 
 type SettingsView = "main" | "appearance" | "accessibility" | "units" | "backup" | "household" | "nutrition";
 
@@ -89,6 +94,7 @@ interface SecretSettingsModalProps {
 
 /* ------------------------------------------------------------------ */
 /*  RÉGLAGES SECRETS DU GRIMOIRE — liste groupée façon iOS (HIG)         */
+/*  Sur ordinateur : UNE fenêtre à deux volets (isDesktop). Sur téléphone :  */
 /*                                                                        */
 /*  DEUX modales empilées, jamais une seule coquille dont le CONTENU        */
 /*  change : la modale principale (liste "Réglages du grimoire") reste       */
@@ -156,6 +162,9 @@ export default function SecretSettingsModal({
 }: SecretSettingsModalProps) {
   const { t } = useTranslation();
   const [activeView, setActiveView] = useState<SettingsView>("main");
+  const isDesktop = useMediaQuery(DESKTOP_SETTINGS_QUERY);
+  // Sur ordinateur, le volet de droite n'est jamais vide.
+  const desktopView: SettingsView = activeView === "main" ? "appearance" : activeView;
   const [showProfileEditor, setShowProfileEditor] = useState(false);
   // Cache-first (voir utils/profile.js) : la carte de profil s'affiche
   // instantanément avec la dernière valeur connue, même hors ligne, puis
@@ -197,7 +206,7 @@ export default function SecretSettingsModal({
   const mainPanelRef = useRef<HTMLDivElement | null>(null);
   const mainSheet = useDismissibleSheet(onClose, {
     scrollRef: mainPanelRef,
-    disabled: showProfileEditor,
+    disabled: showProfileEditor || isDesktop,
   });
   const mainFocusTrapRef = useFocusTrap<HTMLDivElement>(onClose);
   const setMainPanelRef = (node: HTMLDivElement | null) => {
@@ -238,12 +247,78 @@ export default function SecretSettingsModal({
   // à l'écran principal.
   const closeAll = () => { setActiveView("main"); onClose(); };
 
+  const renderView = (view: SettingsView) => (
+    <>
+      {view === "appearance" && (
+        <AppearanceSettingsModal
+          theme={theme}
+          onSetTheme={onSetTheme}
+          language={language}
+          onSetLanguage={onSetLanguage}
+          showNutriscore={showNutriscore}
+          onSetShowNutriscore={onSetShowNutriscore}
+          navOpacity={navOpacity}
+          onSetNavOpacity={onSetNavOpacity}
+          heroTreatment={heroTreatment}
+          onSetHeroTreatment={onSetHeroTreatment}
+          iconStyle={iconStyle}
+          onSetIconStyle={onSetIconStyle}
+          recipeSort={recipeSort}
+          onSetRecipeSort={onSetRecipeSort}
+        />
+      )}
+      {view === "accessibility" && (
+        <AccessibilitySettingsModal
+          pressDuration={pressDuration}
+          onSetPressDuration={onSetPressDuration}
+          textSize={textSize}
+          onSetTextSize={onSetTextSize}
+        />
+      )}
+      {view === "units" && <UnitsSettingsModal />}
+      {view === "backup" && (
+        <DataBackupModal
+          onExport={onExport}
+          onImportFile={(e) => { onImportFile(e); closeAll(); }}
+          onImportTextRecipe={() => { onImportTextRecipe(); closeAll(); }}
+          onImportLink={() => { onImportLink(); closeAll(); }}
+        />
+      )}
+      {view === "nutrition" && (
+        <NutritionBatchModal recipes={recipes} onSaveRecipe={onSaveRecipe} connectionStatus={connectionStatus} onClose={goToMain} />
+      )}
+      {view === "household" && (
+        <HouseholdManagerModal
+          user={user}
+          householdId={householdId}
+          households={households}
+          pressDuration={pressDuration}
+          onSwitchHousehold={onSwitchHousehold}
+          onCreateHousehold={onCreateHousehold}
+          onRenameHousehold={onRenameHousehold}
+          onDeleteHousehold={onDeleteHousehold}
+          onRequestJoinHousehold={onRequestJoinHousehold}
+          onGetPendingHouseholdRequests={onGetPendingHouseholdRequests}
+          onApproveHouseholdMember={onApproveHouseholdMember}
+          onRejectHouseholdMember={onRejectHouseholdMember}
+          onRefreshHouseholds={onRefreshHouseholds}
+          showToast={showToast}
+        />
+      )}
+    </>
+  );
+  const rowProps = (view: SettingsView) => ({
+    onClick: () => { triggerHaptic(15); setActiveView(view); },
+    "aria-current": isDesktop && desktopView === view ? ("page" as const) : undefined,
+  });
+
   return (
     <>
-      <motion.div className="modal-backdrop" onClick={onClose} {...MODAL_BACKDROP_MOTION}>
+      <motion.div className={`modal-backdrop${isDesktop ? " settings-desktop-backdrop" : ""}`} onClick={onClose} {...MODAL_BACKDROP_MOTION}>
         <motion.div
           ref={setMainPanelRef}
-          className="modal grimoire-page ios-settings-modal modal-swipeable"
+          className={`modal grimoire-page ios-settings-modal ${isDesktop ? "settings-desktop" : "modal-swipeable"}`}
+          aria-label={t("settings.title")}
           role="dialog"
           aria-modal="true"
           onClick={(e) => e.stopPropagation()}
@@ -256,6 +331,7 @@ export default function SecretSettingsModal({
               tirage — voir useDismissibleSheet.js pour pourquoi la feuille
               entière ne peut plus le faire elle-même comme avant
               (fade: true, ancien hook). */}
+          <div className={isDesktop ? "settings-desktop-nav" : undefined}>
           <motion.div style={mainSheet.contentStyle}>
           <h2 className="dropcap-title">{t("settings.title")}</h2>
           <Flourish />
@@ -306,19 +382,19 @@ export default function SecretSettingsModal({
 
           <p className="ios-group-title">{t("settings.settingsSection")}</p>
           <div className="ios-group">
-            <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("appearance"); }}>
+            <button type="button" className="ios-row" {...rowProps("appearance")}>
               <span className="ios-row-icon" style={{ background: "var(--plum)" }}><Palette size={16} /></span>
               <span className="ios-row-title">{t("settings.appearanceLanguage")}</span>
               <ChevronRight size={18} className="ios-chevron" />
               <HapticTap />
             </button>
-            <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("accessibility"); }}>
+            <button type="button" className="ios-row" {...rowProps("accessibility")}>
               <span className="ios-row-icon" style={{ background: "var(--wine)" }}><SlidersHorizontal size={16} /></span>
               <span className="ios-row-title">{t("settings.accessibility")}</span>
               <ChevronRight size={18} className="ios-chevron" />
               <HapticTap />
             </button>
-            <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("units"); }}>
+            <button type="button" className="ios-row" {...rowProps("units")}>
               <span className="ios-row-icon" style={{ background: "var(--forest)" }}><Scale size={16} /></span>
               <span className="ios-row-title">{t("unitsSettings.settingsRow")}</span>
               <ChevronRight size={18} className="ios-chevron" />
@@ -328,20 +404,20 @@ export default function SecretSettingsModal({
 
           <p className="ios-group-title">{t("settings.dataHousehold")}</p>
           <div className="ios-group">
-            <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("backup"); }}>
+            <button type="button" className="ios-row" {...rowProps("backup")}>
               <span className="ios-row-icon" style={{ background: "var(--forest)" }}><Save size={16} /></span>
               <span className="ios-row-title">{t("settings.backup")}</span>
               <ChevronRight size={18} className="ios-chevron" />
               <HapticTap />
             </button>
-            <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("nutrition"); }}>
+            <button type="button" className="ios-row" {...rowProps("nutrition")}>
               <span className="ios-row-icon" style={{ background: "var(--plum)" }}><Sparkles size={16} /></span>
               <span className="ios-row-title">{t("nutritionBatch.settingsRow")}</span>
               <ChevronRight size={18} className="ios-chevron" />
               <HapticTap />
             </button>
             {user && (
-              <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("household"); }}>
+              <button type="button" className="ios-row" {...rowProps("household")}>
                 <span className="ios-row-icon" style={{ background: "var(--gold)" }}><Home size={16} /></span>
                 <span className="ios-row-title">{t("settings.household")}</span>
                 <ChevronRight size={18} className="ios-chevron" />
@@ -415,6 +491,12 @@ export default function SecretSettingsModal({
             </>
           )}
           </motion.div>
+          </div>
+
+          {isDesktop && (
+            // key : chaque réglage s'ouvre en haut, pas au défilement du précédent.
+            <section key={desktopView} className="settings-desktop-pane">{renderView(desktopView)}</section>
+          )}
 
           <AnimatePresence>
             {showProfileEditor && user && (
@@ -431,64 +513,9 @@ export default function SecretSettingsModal({
       </motion.div>
 
       <AnimatePresence>
-      {activeView !== "main" && (
+      {!isDesktop && activeView !== "main" && (
         <SettingsSubPanel onBack={goToMain}>
-          {activeView === "appearance" && (
-            <AppearanceSettingsModal
-              theme={theme}
-              onSetTheme={onSetTheme}
-              language={language}
-              onSetLanguage={onSetLanguage}
-              showNutriscore={showNutriscore}
-              onSetShowNutriscore={onSetShowNutriscore}
-              navOpacity={navOpacity}
-              onSetNavOpacity={onSetNavOpacity}
-              heroTreatment={heroTreatment}
-              onSetHeroTreatment={onSetHeroTreatment}
-              iconStyle={iconStyle}
-              onSetIconStyle={onSetIconStyle}
-              recipeSort={recipeSort}
-              onSetRecipeSort={onSetRecipeSort}
-            />
-          )}
-          {activeView === "accessibility" && (
-            <AccessibilitySettingsModal
-              pressDuration={pressDuration}
-              onSetPressDuration={onSetPressDuration}
-              textSize={textSize}
-              onSetTextSize={onSetTextSize}
-            />
-          )}
-          {activeView === "units" && <UnitsSettingsModal />}
-          {activeView === "backup" && (
-            <DataBackupModal
-              onExport={onExport}
-              onImportFile={(e) => { onImportFile(e); closeAll(); }}
-              onImportTextRecipe={() => { onImportTextRecipe(); closeAll(); }}
-              onImportLink={() => { onImportLink(); closeAll(); }}
-            />
-          )}
-          {activeView === "nutrition" && (
-            <NutritionBatchModal recipes={recipes} onSaveRecipe={onSaveRecipe} connectionStatus={connectionStatus} onClose={goToMain} />
-          )}
-          {activeView === "household" && (
-            <HouseholdManagerModal
-              user={user}
-              householdId={householdId}
-              households={households}
-              pressDuration={pressDuration}
-              onSwitchHousehold={onSwitchHousehold}
-              onCreateHousehold={onCreateHousehold}
-              onRenameHousehold={onRenameHousehold}
-              onDeleteHousehold={onDeleteHousehold}
-              onRequestJoinHousehold={onRequestJoinHousehold}
-              onGetPendingHouseholdRequests={onGetPendingHouseholdRequests}
-              onApproveHouseholdMember={onApproveHouseholdMember}
-              onRejectHouseholdMember={onRejectHouseholdMember}
-              onRefreshHouseholds={onRefreshHouseholds}
-              showToast={showToast}
-            />
-          )}
+          {renderView(activeView)}
         </SettingsSubPanel>
       )}
       </AnimatePresence>

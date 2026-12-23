@@ -291,6 +291,8 @@ export const CODE_DOCS: Record<string, string> = {
   /* --- Utilitaires ---------------------------------------------------- */
   "src/utils/pollinations.ts":
     "Télécharge une illustration IA chez Pollinations en attendant son tour (une image gratuite toutes les 45 secondes), sans jamais prendre leur bannière « limite atteinte » pour une photo.",
+  "src/hooks/useMediaQuery.ts":
+    "Dit si l'écran correspond à une règle de taille (par exemple « ordinateur »), et suit les changements en direct.",
   "src/hooks/useRescueAiImages.ts":
     "Range en tâche de fond les anciennes illustrations IA dans le stockage du foyer, pour qu'elles ne dépendent plus de Pollinations.",
   "src/utils/aiIllustration.ts":
@@ -441,6 +443,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Les styles des recettes : grille, carte, fiche détail, sceaux et bouton « + ».",
   "src/styles/responsive.css":
     "L'impression et la mise en page en paysage / grand écran (barre latérale, grille).",
+  "src/styles/settingsDesktop.css":
+    "Les Réglages sur ordinateur : une fenêtre centrée avec le menu à gauche et le réglage choisi à droite.",
   "src/styles/settingsIos.css":
     "Les styles des Réglages façon iOS : listes groupées et contrôle segmenté.",
   "src/styles/shell.css":
