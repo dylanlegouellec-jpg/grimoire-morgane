@@ -1,9 +1,10 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Camera, Crop, ImageOff, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/helpers";
 import { generateAIIllustration } from "../../utils/aiIllustration";
+import { downloadPollinationsImage, isPollinationsUrl } from "../../utils/pollinations";
 import { uploadRecipeImage } from "../../utils/imageUpload";
 import { storagePathFromPublicUrl } from "../../utils/thumbnails";
 import type { CropRect } from "../../utils/photoCrop";
@@ -54,6 +55,10 @@ export default function RecipeOptionsModal({ recipe, onClose, onUpdateRecipe, on
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [generating, setGenerating] = useState(false);
+  // Secondes avant que Pollinations accepte une nouvelle image (0 : pas d'attente).
+  const [aiWait, setAiWait] = useState(0);
+  const aiAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => aiAbortRef.current?.abort(), []); // menu fermé : on abandonne
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cropError, setCropError] = useState<string | null>(null);
@@ -122,14 +127,29 @@ export default function RecipeOptionsModal({ recipe, onClose, onUpdateRecipe, on
     setError(null);
     setGenerating(true);
     triggerHaptic(15);
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
     try {
-      const imageUrl = await generateAIIllustration(recipe);
+      let imageUrl = await generateAIIllustration(recipe);
+      if (isPollinationsUrl(imageUrl)) {
+        const blob = await downloadPollinationsImage(imageUrl, { signal: controller.signal, onWait: setAiWait });
+        try {
+          imageUrl = await uploadRecipeImage(blob, householdId);
+        } catch (err) {
+          // Invité ou stockage indisponible : le lien direct marche encore,
+          // Pollinations garde en cache une image déjà créée.
+          console.warn("[illustration IA] image non rangée dans le stockage :", err);
+        }
+      }
+      if (controller.signal.aborted) return;
       onUpdateRecipe({ ...recipe, imageUrl, imageSource: "ia" });
       onClose();
     } catch (err) {
+      if (controller.signal.aborted) return;
       console.error(err);
       setError(t("modals.recipeOptions.aiError"));
     } finally {
+      setAiWait(0);
       setGenerating(false);
     }
   };
@@ -198,7 +218,7 @@ export default function RecipeOptionsModal({ recipe, onClose, onUpdateRecipe, on
 
           <button type="button" className="recipe-option-row" onClick={handleGenerateAI} disabled={generating}>
             <Sparkles size={18} className={generating ? "spin-wand" : ""} />
-            <span>{generating ? t("modals.recipeOptions.generating") : t("modals.recipeOptions.generateAI")}</span>
+            <span>{aiWait > 0 ? t("modals.recipeOptions.aiWait", { seconds: aiWait }) : generating ? t("modals.recipeOptions.generating") : t("modals.recipeOptions.generateAI")}</span>
             <HapticTap />
           </button>
 

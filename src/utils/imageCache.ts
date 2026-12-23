@@ -1,3 +1,5 @@
+import { isPollinationsUrl } from "./pollinations";
+
 // Doit rester synchronisé avec les noms de cache "runtimeCaching" du
 // service worker (voir vite.config.js) : ce sont ces deux caches CacheFirst
 // qui rendent une image de recette disponible hors-ligne.
@@ -148,7 +150,10 @@ export async function prefetchRecipeImages(recipes: ImageSourceRecipe[]): Promis
   if (typeof caches === "undefined" || typeof fetch === "undefined") return;
   if (!navigator.onLine) return; // aucune chance qu'un fetch aboutisse, inutile de le tenter hors-ligne
   const urls = Array.from(
-    new Set((recipes || []).map((r) => r && r.imageUrl).filter((url): url is string => Boolean(url)))
+    new Set((recipes || []).map((r) => r && r.imageUrl)
+      // Pollinations : une image toutes les 45 s, ne pas gâcher ce quota
+      // (useRescueAiImages.ts range ces images dans notre stockage).
+      .filter((url): url is string => Boolean(url) && !isPollinationsUrl(url)))
   );
   if (!urls.length) return;
 

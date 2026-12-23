@@ -1,0 +1,50 @@
+/* ------------------------------------------------------------------ */
+/*  TÉLÉCHARGEMENT D'UNE ILLUSTRATION POLLINATIONS                      */
+/*  Gratuit et sans clé, mais limité à une image toutes les 45 s par     */
+/*  connexion. Au-delà, le service répond 402 + Retry-After, avec une     */
+/*  bannière « Free limit reached » en guise d'image quand c'est une       */
+/*  balise <img> qui demande. On télécharge donc nous-mêmes, en attendant   */
+/*  notre tour, pour ranger ensuite la vraie image dans notre stockage.      */
+/* ------------------------------------------------------------------ */
+const MAX_ATTEMPTS = 4;
+const DEFAULT_WAIT_S = 45;
+const MAX_WAIT_S = 90;
+
+export function isPollinationsUrl(url: string | null | undefined): boolean {
+  return !!url && url.startsWith("https://image.pollinations.ai/");
+}
+
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason); return; }
+    const onAbort = () => { clearTimeout(timer); reject(signal!.reason); };
+    const timer = setTimeout(() => { signal?.removeEventListener("abort", onAbort); resolve(); }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+export interface DownloadOptions {
+  signal?: AbortSignal;
+  /** Appelé chaque seconde d'attente avec le temps restant, puis avec 0. */
+  onWait?: (seconds: number) => void;
+}
+
+export async function downloadPollinationsImage(url: string, { signal, onWait }: DownloadOptions = {}): Promise<Blob> {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, { mode: "cors", credentials: "omit", signal });
+    const retryAfter = Number(res.headers.get("retry-after")) || 0;
+    const limited = res.status === 402 || res.status === 429 || retryAfter > 0;
+    if (!limited) {
+      if (!res.ok) throw new Error(`Illustration indisponible (${res.status})`);
+      const blob = await res.blob();
+      if (!blob.type.startsWith("image/")) throw new Error("Illustration indisponible (réponse inattendue)");
+      return blob;
+    }
+    if (attempt >= MAX_ATTEMPTS) throw new Error("Illustration indisponible (limite gratuite atteinte)");
+    for (let left = Math.min(retryAfter || DEFAULT_WAIT_S, MAX_WAIT_S) + 1; left > 0; left--) {
+      onWait?.(left);
+      await wait(1000, signal);
+    }
+    onWait?.(0);
+  }
+}
