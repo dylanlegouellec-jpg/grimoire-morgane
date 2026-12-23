@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { applyUpdate, dismissUpdate, getUpdateState, subscribeUpdate } from "../../utils/appUpdate";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { triggerHaptic } from "../../utils/helpers";
+import HapticTap from "./HapticTap";
 
 /* ------------------------------------------------------------------ */
 /*  BANDEAU « NOUVELLE VERSION DISPONIBLE » — dans l'en-tête, comme le      */
@@ -21,9 +22,11 @@ export default function UpdateBanner() {
       <span className="update-banner-text">{t("app.updateAvailable")}</span>
       <button type="button" className="update-banner-reload" onClick={() => { triggerHaptic(15); applyUpdate(); }}>
         {t("app.updateReload")}
+        <HapticTap />
       </button>
       <button type="button" className="update-banner-later" onClick={() => { triggerHaptic(10); dismissUpdate(); }}>
         {t("app.updateLater")}
+        <HapticTap />
       </button>
     </p>
   );

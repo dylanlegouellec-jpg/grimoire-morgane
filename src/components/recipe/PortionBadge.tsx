@@ -3,6 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import { triggerHaptic } from "../../utils/helpers";
 import AnimatedNumber from "../common/AnimatedNumber";
 import { useTranslation } from "../../contexts/LanguageContext";
+import HapticTap from "../common/HapticTap";
 
 /* ------------------------------------------------------------------ */
 /*  PASTILLE DES PARTS (mode cuisine)                                   */
@@ -100,6 +101,7 @@ export default function PortionBadge({ value, onChange, open, onOpenChange, min 
             </motion.span>
           )}
         </AnimatePresence>
+        <HapticTap />
       </motion.button>
       <AnimatePresence initial={false} mode="popLayout">
         {open && (

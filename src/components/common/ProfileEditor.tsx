@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { motion } from "motion/react";
-import { Check, UserCircle2, X } from "lucide-react";
+import { Check, UserCircle2 } from "lucide-react";
 import { saveProfile, uploadAvatar } from "../../utils/profile";
 import { triggerHaptic } from "../../utils/helpers";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -9,6 +9,8 @@ import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "./Flourish";
+import HapticTap from "./HapticTap";
+import CloseButton from "./CloseButton";
 
 interface ProfileEditorUser {
   id: string;
@@ -113,7 +115,7 @@ export default function ProfileEditor({ user, profile, onClose, onSaved, showToa
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{t("modals.profile.title")}</h2>
         <Flourish />
 
@@ -159,6 +161,7 @@ export default function ProfileEditor({ user, profile, onClose, onSaved, showToa
         <div className="cookmode-nav" style={{ marginTop: 16 }}>
           <button type="button" className="seal seal-gold" onClick={handleSave} disabled={saving}>
             <Check size={16} /> {saving ? t("modals.profile.saving") : t("common.save")}
+            <HapticTap />
           </button>
         </div>
       </motion.div>

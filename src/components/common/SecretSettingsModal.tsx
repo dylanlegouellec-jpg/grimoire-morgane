@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, BookOpen, ChevronLeft, ChevronRight, Compass, Home, LogOut, Palette, Pencil, Save, Scale, SlidersHorizontal, Sparkles, UserCircle2, X } from "lucide-react";
+import { Activity, BookOpen, ChevronLeft, ChevronRight, Compass, Home, LogOut, Palette, Pencil, Save, Scale, SlidersHorizontal, Sparkles, UserCircle2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/helpers";
 import { getCachedProfile, getProfile } from "../../utils/profile";
 import type { ProfileRow } from "../../utils/profile";
@@ -22,6 +22,8 @@ import type { Recipe } from "../../hooks/useRecipes";
 import type { SaveRecipeFn } from "../../utils/nutritionBatch";
 import HouseholdManagerModal from "./HouseholdManagerModal";
 import type { Household } from "../../utils/auth";
+import HapticTap from "./HapticTap";
+import CloseButton from "./CloseButton";
 
 type SettingsView = "main" | "appearance" | "accessibility" | "units" | "backup" | "household" | "nutrition";
 
@@ -248,7 +250,7 @@ export default function SecretSettingsModal({
           {...MODAL_SHEET_MOTION}
           {...mainSheet.panHandlers}
         >
-          <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+          <CloseButton onClick={onClose} aria-label={t("common.close")} />
 
           {/* Estompe tout le contenu (pas la feuille/son fond) pendant le
               tirage — voir useDismissibleSheet.js pour pourquoi la feuille
@@ -308,16 +310,19 @@ export default function SecretSettingsModal({
               <span className="ios-row-icon" style={{ background: "var(--plum)" }}><Palette size={16} /></span>
               <span className="ios-row-title">{t("settings.appearanceLanguage")}</span>
               <ChevronRight size={18} className="ios-chevron" />
+              <HapticTap />
             </button>
             <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("accessibility"); }}>
               <span className="ios-row-icon" style={{ background: "var(--wine)" }}><SlidersHorizontal size={16} /></span>
               <span className="ios-row-title">{t("settings.accessibility")}</span>
               <ChevronRight size={18} className="ios-chevron" />
+              <HapticTap />
             </button>
             <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("units"); }}>
               <span className="ios-row-icon" style={{ background: "var(--forest)" }}><Scale size={16} /></span>
               <span className="ios-row-title">{t("unitsSettings.settingsRow")}</span>
               <ChevronRight size={18} className="ios-chevron" />
+              <HapticTap />
             </button>
           </div>
 
@@ -327,17 +332,20 @@ export default function SecretSettingsModal({
               <span className="ios-row-icon" style={{ background: "var(--forest)" }}><Save size={16} /></span>
               <span className="ios-row-title">{t("settings.backup")}</span>
               <ChevronRight size={18} className="ios-chevron" />
+              <HapticTap />
             </button>
             <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("nutrition"); }}>
               <span className="ios-row-icon" style={{ background: "var(--plum)" }}><Sparkles size={16} /></span>
               <span className="ios-row-title">{t("nutritionBatch.settingsRow")}</span>
               <ChevronRight size={18} className="ios-chevron" />
+              <HapticTap />
             </button>
             {user && (
               <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); setActiveView("household"); }}>
                 <span className="ios-row-icon" style={{ background: "var(--gold)" }}><Home size={16} /></span>
                 <span className="ios-row-title">{t("settings.household")}</span>
                 <ChevronRight size={18} className="ios-chevron" />
+                <HapticTap />
               </button>
             )}
           </div>
@@ -351,6 +359,7 @@ export default function SecretSettingsModal({
             <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); onOpenCookbookBuilder(); }}>
               <span className="ios-row-icon" style={{ background: "var(--wine)" }}><BookOpen size={16} /></span>
               <span className="ios-row-title">{t("settings.createCookbook")}</span>
+              <HapticTap />
             </button>
           </div>
 
@@ -365,12 +374,14 @@ export default function SecretSettingsModal({
             <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); onReplayOnboarding(); }}>
               <span className="ios-row-icon" style={{ background: "var(--gold-light)" }}><Compass size={16} /></span>
               <span className="ios-row-title">{t("settings.replayTutorial")}</span>
+              <HapticTap />
             </button>
             {/* Même principe : ferme les Réglages puis ouvre un formulaire de
                 recette vide, avec le tuto « Modifier une recette » par-dessus. */}
             <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); onReplayRecipeTour(); }}>
               <span className="ios-row-icon" style={{ background: "var(--gold-light)" }}><Pencil size={16} /></span>
               <span className="ios-row-title">{t("settings.replayRecipeTour")}</span>
+              <HapticTap />
             </button>
           </div>
 
@@ -381,6 +392,7 @@ export default function SecretSettingsModal({
             <button type="button" className="ios-row" onClick={() => { triggerHaptic(15); onOpenDiagnostics(); }}>
               <span className="ios-row-icon" style={{ background: "var(--forest)" }}><Activity size={16} /></span>
               <span className="ios-row-title">{t("settings.openDiagnostics")}</span>
+              <HapticTap />
             </button>
           </div>
 
@@ -397,6 +409,7 @@ export default function SecretSettingsModal({
                   onClick={() => { triggerHaptic(15); onSignOut(); onClose(); }}
                 >
                   <LogOut size={16} /> {t("settings.signOut")}
+                  <HapticTap />
                 </button>
               </div>
             </>
@@ -525,7 +538,7 @@ function SettingsSubPanel({ onBack, children }: SettingsSubPanelProps) {
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-back" onClick={onBack}><ChevronLeft size={20} /> {t("settings.back")}</button>
+        <button className="modal-back" onClick={onBack}><ChevronLeft size={20} /> {t("settings.back")}<HapticTap /></button>
         {/* contentStyle (pas sheet.panHandlers.style, qui ne porte que la
             position "y") : estompe le CONTENU sur le fond plein de ce
             panneau (background: var(--parchment), toujours opaque sur

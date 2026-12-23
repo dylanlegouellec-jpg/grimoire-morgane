@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { triggerHaptic } from "../../utils/helpers";
 import { SPRING_PILL } from "../../constants/motion";
+import HapticTap from "./HapticTap";
 
 interface SegmentedOption {
   value: string;
@@ -67,6 +68,7 @@ export default function SegmentedControl({ options, value, onChange, ariaLabel, 
             )}
             {Icon && <Icon size={14} />}
             {opt.label && <span>{opt.label}</span>}
+            <HapticTap />
           </button>
         );
       })}

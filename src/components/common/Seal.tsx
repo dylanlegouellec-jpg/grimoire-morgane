@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { triggerHaptic } from "../../utils/helpers";
 import type { VibratePattern } from "../../utils/haptics";
+import HapticTap from "./HapticTap";
 
 interface SealProps {
   children: ReactNode;
@@ -24,6 +25,7 @@ export default function Seal({ children, onClick, tone = "gold", disabled, type 
   return (
     <button type={type} className={`seal seal-${tone}`} onClick={handleClick} disabled={disabled}>
       {children}
+      {type !== "submit" && <HapticTap />}
     </button>
   );
 }

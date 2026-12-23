@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, useRef, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from "motion/react";
-import { Wand2, X } from "lucide-react";
+import { Wand2 } from "lucide-react";
 import { nextId, extractCodeFromInput, decodeRecipeCode, triggerHaptic, formatDurationMinutes } from "../../utils/helpers";
 import { fetchNutriscoreGrade } from "../../utils/nutriscoreClient";
 import { playSuccessSound } from "../../utils/audioUtils";
@@ -44,6 +44,8 @@ import {
   type InkOrigin,
 } from "./form/createAnimations";
 import { QuillTitle, WaxSeal } from "./form/QuillAndSeal";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 export { UNIT_OPTIONS } from "./form/recipeFormRows";
 
@@ -311,7 +313,7 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
         exit={flightExit ?? MODAL_SHEET_MOTION.exit}
         {...sheet.panHandlers}
       >
-        <button type="button" className="modal-close" onClick={attemptClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={attemptClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title" {...(isEdit ? {} : secretImport)}>
           {isEdit ? t("recipeUi.form.titleEdit") : <QuillTitle text={t("recipeUi.form.titleNew")} play={inkIntro} />}
         </h2>
@@ -353,6 +355,7 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
               onClick={() => { triggerHaptic(15); setShowTimeWheel(true); }}
             >
               {formatDurationMinutes(Number(time) || 0)}
+              <HapticTap />
             </button>
           </label>
           <label className="field">
@@ -363,6 +366,7 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
               onClick={() => { triggerHaptic(15); setShowServingsWheel(true); }}
             >
               {unitServingsText(t, Number(servings) || 1, servingsUnit, language) ?? t("recipeUi.form.servingsValue", { count: Number(servings) || 1 })}
+              <HapticTap />
             </button>
           </label>
         </div>
@@ -400,6 +404,7 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
               onClick={() => { triggerHaptic(30); onDelete(initialRecipe!.id); onClose(); }}
             >
               {t("recipeUi.form.deleteRecipe")}
+              <HapticTap />
             </button>
           )}
         </div>

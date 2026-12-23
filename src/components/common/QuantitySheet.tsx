@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { triggerHaptic } from "../../utils/haptics";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -12,6 +11,7 @@ import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
 import type { ShoppingItem } from "../../hooks/useShoppingLists";
+import CloseButton from "./CloseButton";
 
 /* ------------------------------------------------------------------ */
 /*  SAISIE DE QUANTITÉ (Courses) — remplace l'ancienne molette à roue     */
@@ -82,7 +82,7 @@ export default function QuantitySheet({ item, onChange, onClose }: QuantitySheet
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{item.name}</h2>
         <Flourish />
 

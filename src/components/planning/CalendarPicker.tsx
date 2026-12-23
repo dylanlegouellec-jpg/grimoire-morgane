@@ -3,6 +3,7 @@ import { toISODate, isSameDay, localeFor } from "../../utils/planning";
 import { triggerHaptic } from "../../utils/haptics";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { dateFormatter } from "../../utils/intlCache";
+import HapticTap from "../common/HapticTap";
 
 /* ------------------------------------------------------------------ */
 /*  CALENDRIER MENSUEL — sélection libre de n'importe quel jour de       */
@@ -71,10 +72,12 @@ export default function CalendarPicker({ viewMonth, onChangeMonth, selectedDate,
       <div className="calendar-picker-nav">
         <button type="button" className="planning-week-arrow" onClick={goPrevMonth} aria-label={t("planning.prevMonth")}>
           <ChevronLeft size={16} />
+          <HapticTap />
         </button>
         <span className="calendar-picker-month">{monthLabel}</span>
         <button type="button" className="planning-week-arrow" onClick={goNextMonth} aria-label={t("planning.nextMonth")}>
           <ChevronRight size={16} />
+          <HapticTap />
         </button>
       </div>
       <div className="calendar-picker-grid calendar-picker-weekdays" aria-hidden="true">
@@ -93,6 +96,7 @@ export default function CalendarPicker({ viewMonth, onChangeMonth, selectedDate,
               onClick={() => { triggerHaptic(12); onSelectDate(d); }}
             >
               {d.getDate()}
+              <HapticTap />
             </button>
           );
         })}

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslation } from "../../contexts/LanguageContext";
 import Flourish from "./Flourish";
@@ -8,6 +7,7 @@ import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motio
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
+import CloseButton from "./CloseButton";
 
 interface JoinHouseholdConfirmModalProps {
   householdId: string;
@@ -62,7 +62,7 @@ export default function JoinHouseholdConfirmModal({ householdId, onRequestJoin, 
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{t("household.joinInviteTitle")}</h2>
         <Flourish />
         <p className="hint" style={{ fontStyle: "normal" }}>

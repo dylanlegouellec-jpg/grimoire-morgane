@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { MEAL_TYPES, toISODate, formatDayLabel } from "../../utils/planning";
 import { triggerHaptic } from "../../utils/haptics";
 import { useTranslation } from "../../contexts/LanguageContext";
@@ -14,6 +14,8 @@ import CategoryIcon from "../common/CategoryIcon";
 import Seal from "../common/Seal";
 import CalendarPicker from "./CalendarPicker";
 import { parseISODateLocal, type MealSlot } from "./planningMove";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 interface MoveMealModalProps {
   label: string;
@@ -70,7 +72,7 @@ export default function MoveMealModal({ label, current, onClose, onConfirm }: Mo
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title" id="planning-move-title">{t("planningMove.title", { label })}</h2>
         <Flourish />
         <p className="hint" style={{ fontStyle: "normal" }}>
@@ -106,6 +108,7 @@ export default function MoveMealModal({ label, current, onClose, onConfirm }: Mo
                 />
                 <span className="ios-row-title">{t(`mealTypes.${m.key}`)}</span>
                 {selected && <Check size={18} className="ios-row-check" aria-hidden="true" />}
+                <HapticTap />
               </button>
             );
           })}

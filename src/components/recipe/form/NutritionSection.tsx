@@ -4,6 +4,7 @@ import { triggerHaptic } from "../../../utils/helpers";
 import { estimateNutritionOnline } from "../../../utils/nutritionClient";
 import { useTranslation } from "../../../contexts/LanguageContext";
 import type { NutritionValues } from "./recipeFormRows";
+import HapticTap from "../../common/HapticTap";
 
 /* ------------------------------------------------------------------ */
 /*  VALEURS NUTRITIONNELLES DU FORMULAIRE (section repliable)          */
@@ -78,6 +79,7 @@ export default function NutritionSection({ values, onChange, getEstimateInput, t
       >
         <span>{toggleLabel || t("recipeUi.form.nutritionToggle")}</span>
         <ChevronDown size={16} className={`nutrition-chevron ${open ? "open" : ""}`} />
+        <HapticTap />
       </button>
       {open && (
         <div className="nutrition-fields">

@@ -5,6 +5,7 @@ import { FILTERS } from "../constants";
 import { SPRING_PILL } from "../constants/motion";
 import { triggerHaptic } from "../utils/helpers";
 import { useTranslation } from "../contexts/LanguageContext";
+import HapticTap from "../components/common/HapticTap";
 
 /* Recherche + filtres (Recettes) et recherche (Frigo) : font PARTIE du
       contenu de l'onglet — mêmes classes, même fondu de sortie, même
@@ -87,6 +88,7 @@ export default function TabBars({
                     />
                   )}
                   {t(`filters.${f.key}`)}
+                  <HapticTap />
                 </button>
               );
             })}
@@ -96,6 +98,7 @@ export default function TabBars({
               title={t("app.favoritesTitle")}
             >
               <Heart size={13} fill={favoritesOnly ? "currentColor" : "none"} /> {t("app.favorites")}
+              <HapticTap />
             </button>
           </div>
 

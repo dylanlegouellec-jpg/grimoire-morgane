@@ -1,4 +1,3 @@
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
@@ -7,6 +6,7 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "../common/Flourish";
 import Seal from "../common/Seal";
+import CloseButton from "../common/CloseButton";
 
 interface DeleteMealSectionConfirmModalProps {
   mealLabel: string;
@@ -40,7 +40,7 @@ export default function DeleteMealSectionConfirmModal({ mealLabel, onConfirm, on
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onCancel} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onCancel} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{t("planning.deleteSectionConfirmTitle")}</h2>
         <Flourish />
         <p className="hint" style={{ fontStyle: "normal" }}>

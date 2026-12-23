@@ -20,6 +20,7 @@ import type { Recipe } from "../../hooks/useRecipes";
 import type { ShoppingItem, ShoppingList } from "../../hooks/useShoppingLists";
 import { EASE_OUT, SCOPE_SWITCH_DURATION_S, SCOPE_SWITCH_SLIDE_PX } from "../../constants/motion";
 import { compareFr } from "../../utils/intlCache";
+import HapticTap from "../common/HapticTap";
 
 // "shopping.recap" reste une SEULE phrase traduite interpolée (voir
 // translations.js, "{bought}/{total} article{plural}...") — t() ne rend
@@ -218,11 +219,13 @@ export default function ShoppingView({
           <button type="button" className="active-list-name" onClick={onOpenManager}>
             <span className="active-list-name-text">{activeList.name}</span>
             <span className="active-list-switch">{t("shopping.changeList")} ▾</span>
+            <HapticTap />
           </button>
         ) : (
           <button type="button" className="active-list-name active-list-name-empty" onClick={onOpenManager}>
             <span className="active-list-name-text">{t("shopping.noListYet")}</span>
             <span className="active-list-switch">{t("shopping.changeList")} ▾</span>
+            <HapticTap />
           </button>
         )}
         <SegmentedControl
@@ -334,6 +337,7 @@ export default function ShoppingView({
                 >
                   <h4>{t("shopping.boughtSection")} <span className="aisle-count">{bought.length}</span></h4>
                   <ChevronDown size={16} className={`bought-chevron ${showBought ? "open" : ""}`} />
+                  <HapticTap />
                 </button>
                 {showBought && (
                   <ul className="shopping-list bought-list">

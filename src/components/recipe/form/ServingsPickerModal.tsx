@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../../constants/motion";
 import { useTranslation } from "../../../contexts/LanguageContext";
@@ -17,6 +16,8 @@ import PortionWheel from "../PortionWheel";
 import Flourish from "../../common/Flourish";
 import Seal from "../../common/Seal";
 import SegmentedControl from "../../common/SegmentedControl";
+import HapticTap from "../../common/HapticTap";
+import CloseButton from "../../common/CloseButton";
 
 /* ------------------------------------------------------------------ */
 /*  PORTIONS DU FORMULAIRE — « pour 4 personnes » ou « pour 20 cookies » */
@@ -69,7 +70,7 @@ export default function ServingsPickerModal({ servings, unit, onSave, onClose }:
         onClick={(e) => e.stopPropagation()}
         {...MODAL_SHEET_MOTION}
       >
-        <button type="button" className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{t("recipeUi.form.servingsLabel")}</h2>
         <Flourish />
         <SegmentedControl
@@ -113,6 +114,7 @@ export default function ServingsPickerModal({ servings, unit, onSave, onClose }:
                   onClick={() => { triggerHaptic(10); setUnitText(s); }}
                 >
                   {s}
+                  <HapticTap />
                 </button>
               ))}
             </div>

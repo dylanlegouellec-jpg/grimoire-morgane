@@ -11,6 +11,7 @@ import SwipeFlourish from "../shopping/SwipeFlourish";
 import CategoryIcon from "../common/CategoryIcon";
 import type { Recipe } from "../../hooks/useRecipes";
 import { compareFr } from "../../utils/intlCache";
+import HapticTap from "../common/HapticTap";
 
 // Icône des "basiques" (sel/poivre/huile...) — pas une vraie catégorie
 // FRIDGE_CATEGORIES, mais la même famille que "epices" (voir pantryUtils.js).
@@ -121,6 +122,7 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
           <span className="hint-inline">{t("fridge.basicsHint")}</span>
         </span>
         <ChevronDown size={16} className={`fridge-category-chevron ${showBasics ? "open" : ""}`} />
+        <HapticTap />
       </button>
       {showBasics && (
         <div className="basics-grid">
@@ -160,6 +162,7 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
       {showQuickAdd && (
         <button type="button" className="fridge-quick-add" onClick={handleQuickAdd}>
           <Plus size={14} /> {t("fridge.quickAdd", { term: search.trim() })}
+          <HapticTap />
         </button>
       )}
 
@@ -179,6 +182,7 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
                   <span className="fridge-category-label">{(dict.labels as Record<string, string>)[cat.label] || cat.label}</span>
                   <span className="fridge-category-count">{ownedInCategory}/{items.length}</span>
                   <ChevronDown size={16} className={`fridge-category-chevron ${isOpen ? "open" : ""}`} />
+                  <HapticTap />
                 </button>
                 {isOpen && (
                   <div className="pantry-grid">

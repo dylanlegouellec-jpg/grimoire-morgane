@@ -304,7 +304,7 @@ export const CODE_DOCS: Record<string, string> = {
   "src/utils/diagnostics.ts":
     "Les outils de diagnostic de l'app elle-même : version, mode d'affichage (installée ou navigateur), état du service worker, vérification et mise à jour forcée, informations sur l'appareil, chargement de la page, et construction du rapport à copier. Chaque API navigateur est protégée, car beaucoup n'existent pas partout.",
   "src/utils/haptics.ts":
-    "Le retour haptique (vibration). Seuls les navigateurs qui exposent l'API de vibration l'utilisent : iOS ne le fait pas, le comportement y est donc différent.",
+    "Le retour haptique : vraie vibration sur Android, petit « clic » d'un interrupteur natif sur iPhone (iOS 18 et plus), pulse visuel sinon.",
   "src/utils/helpers.ts":
     "La boîte à outils partagée : rayons de courses et deviner le rayon d'un article, normalisation du texte (accents, majuscules), identifiants, copie dans le presse-papiers, codes et liens de partage d'une recette, libellés de catégorie.",
   "src/utils/householdCache.ts":
@@ -605,6 +605,10 @@ export const CODE_DOCS: Record<string, string> = {
     "Sous-vue des Réglages « Unités des ingrédients » : masquer ou afficher les unités de base, supprimer ou ajouter des unités (avec suggestions en un appui), partagées avec tout le foyer.",
   "src/components/common/PhotoCropModal.tsx":
     "Éditeur de recadrage plein écran avant l'envoi d'une photo : déplacement au doigt, pincement, glissière et molette pour zoomer, Recentrer, et aperçus en direct de la carte de la grille et du haut de la fiche.",
+  "src/components/common/HapticTap.tsx":
+    "Un interrupteur natif transparent posé sur les boutons, sur iPhone seulement : c'est l'appui réel du doigt dessus qui produit le petit « clic » tactile.",
+  "src/components/common/CloseButton.tsx":
+    "La croix « Fermer » de toutes les fenêtres, avec son retour tactile.",
   "src/components/common/NavPill.tsx":
     "La pastille sombre sous l'onglet actif de la barre de navigation : elle glisse d'un onglet à l'autre, sa position étant mesurée dans la barre elle-même (le défilement de la page ne la fait plus sauter).",
   "src/components/common/Seal.tsx":

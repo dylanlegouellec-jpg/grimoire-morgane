@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { AlignLeft, Copy, Download, FileText, Image as ImageIcon, Link as LinkIcon, X } from "lucide-react";
+import { AlignLeft, Copy, Download, FileText, Image as ImageIcon, Link as LinkIcon } from "lucide-react";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
 import {
   encodeRecipeCode,
@@ -28,6 +28,7 @@ import type { Recipe } from "../../hooks/useRecipes";
 import type { NormalizedIngredient } from "../../utils/ingredients";
 import type { NutriscoreGrade } from "../../utils/nutriscoreClient";
 import { unitServingsText } from "../../utils/servingsUnit";
+import CloseButton from "./CloseButton";
 
 interface ShareRecipeModalProps {
   recipe: Recipe;
@@ -298,7 +299,7 @@ export default function ShareRecipeModal({ recipe, servings, ingredients, onClos
           onClick={(e) => e.stopPropagation()}
           {...MODAL_SHEET_MOTION}
         >
-          <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+          <CloseButton onClick={onClose} aria-label={t("common.close")} />
           <h2 className="dropcap-title">{t("share.title", { title: translateRecipeText(recipe.title, language) })}</h2>
           <Flourish />
 

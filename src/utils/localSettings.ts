@@ -143,15 +143,13 @@ export function storeSoundEffects(value: boolean): void {
   }
 }
 
-/* --- Retour tactile (vibration Android/Chrome, pulse visuel de repli sur
-   iOS — voir utils/haptics.js) ------------------------------------------
-   Un seul réglage pour les deux mécanismes : sur iPhone, WebKit n'expose
-   pas du tout l'API Vibration (choix délibéré de la plateforme, aucun
-   contournement possible depuis du contenu Web), donc SEUL le pulse visuel
-   y est perceptible — le couper sans couper l'autre laisserait ce réglage
-   sans effet visible sur cette plateforme. Purement local, comme les
+/* --- Retour tactile (vibration Android/Chrome, « clic » de l'iPhone —
+   voir utils/haptics.ts) ------------------------------------------
+   Un seul réglage pour tous les mécanismes. Purement local, comme les
    effets sonores ci-dessus. */
 const HAPTIC_FEEDBACK_KEY = "haptic_feedback_enabled";
+// Prévient les boutons déjà affichés (HapticTap.tsx) que le réglage a changé.
+export const HAPTIC_SETTING_EVENT = "grimoire:haptic-setting";
 
 export function getStoredHapticFeedback(): boolean {
   try {
@@ -170,6 +168,7 @@ export function storeHapticFeedback(value: boolean): void {
   } catch {
     /* rien à faire si le stockage échoue */
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(HAPTIC_SETTING_EVENT));
 }
 
 /* --- Opacité du fond de la nav basse (0 → 1) ---------------------------

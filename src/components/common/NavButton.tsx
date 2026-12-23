@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import type { LucideIcon } from "lucide-react";
 import { triggerHaptic, triggerHapticFeedback } from "../../utils/haptics";
+import HapticTap from "./HapticTap";
 // Le clic sonore est désormais joué par l'écouteur global délégué (voir
 // utils/audioUtils.js, initAudioOnFirstTouch) — plus besoin de l'appeler
 // ici, ça doublerait le son.
@@ -60,6 +61,7 @@ export default function NavButton({ tabKey, label, Icon, active, onSelect, onLon
     >
       <Icon size={20} />
       <span>{label}</span>
+      <HapticTap />
     </button>
   );
 }

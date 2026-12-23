@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { motion } from "motion/react";
 import Flourish from "./Flourish";
 import Seal from "./Seal";
@@ -9,6 +9,8 @@ import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import type { ShoppingList } from "../../hooks/useShoppingLists";
+import HapticTap from "./HapticTap";
+import CloseButton from "./CloseButton";
 
 // `scope` optionnel : quand fourni (voir AppShell.jsx, listes de courses),
 // `lists` n'est déjà qu'un sous-ensemble filtré par portée (household/
@@ -68,7 +70,7 @@ export default function ListsManagerModal({ lists, activeListId, scope, onOpen, 
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">{scope ? (SCOPE_TITLES[scope] && t(SCOPE_TITLES[scope])) : t("modals.lists.title")}</h2>
         <Flourish />
         {lists.length === 0 ? (
@@ -97,6 +99,7 @@ export default function ListsManagerModal({ lists, activeListId, scope, onOpen, 
                   <button type="button" className="lists-manager-name" onClick={() => { onOpen(list.id); onClose(); }}>
                     {list.name}
                     <span className="lists-manager-count">{t("modals.lists.itemCount", { count: list.items.length, plural: list.items.length > 1 ? "s" : "" })}</span>
+                    <HapticTap />
                   </button>
                 )}
                 <button type="button" className="lists-manager-icon-btn" onClick={() => startRename(list)} aria-label={t("modals.lists.rename")}>✎</button>

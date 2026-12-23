@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, lazy, Suspense, type WheelEvent, type TouchEvent, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import DocumentTitle from "../common/DocumentTitle";
-import { X } from "lucide-react";
 import { DEFAULT_HERO_TREATMENT } from "../../constants";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { translateRecipeText } from "../../utils/recipeTranslation";
@@ -14,6 +13,7 @@ import RecipePage, { type RecipeFolio } from "./RecipePage";
 import { baseServingsOf, rawIngredientsOf, scaleIngredients } from "./recipePageData";
 import { RecipePageFold, RecipePageUnder } from "./RecipePageUnder";
 import type { Recipe } from "../../hooks/useRecipes";
+import CloseButton from "../common/CloseButton";
 
 // Chargée à la demande : RecipeDetail est monté dès qu'on ouvre une seule
 // recette (voir AppShell.jsx), mais partager n'est qu'une action parmi
@@ -285,7 +285,7 @@ export default function RecipeDetail({ recipe, onClose, onCook, onEdit, shareTex
       >
         <DocumentTitle page={translateRecipeText(recipe.title, language)} />
         <div className="detail-drag-handle" aria-hidden="true" />
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
 
         <motion.div style={prefersReducedMotion ? { opacity: pageTurn.contentOpacity } : undefined}>
           <RecipePage

@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:transitions": "vite build && node scripts/checkTransitions.mjs"
+    "test:transitions": "vite build && node scripts/checkTransitions.mjs",
+    "test:haptics": "vite build && node scripts/checkHaptics.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

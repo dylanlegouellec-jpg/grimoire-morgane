@@ -1,6 +1,5 @@
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { X } from "lucide-react";
 import { MEAL_TYPES } from "../../utils/planning";
 import { triggerHaptic } from "../../utils/haptics";
 import { useTranslation } from "../../contexts/LanguageContext";
@@ -10,6 +9,8 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "../common/Flourish";
 import CategoryIcon from "../common/CategoryIcon";
+import HapticTap from "../common/HapticTap";
+import CloseButton from "../common/CloseButton";
 
 interface MoveMealSectionModalProps {
   currentMealTypeKey: string;
@@ -58,7 +59,7 @@ export default function MoveMealSectionModal({ currentMealTypeKey, sourceLabel, 
         {...MODAL_SHEET_MOTION}
         {...sheet.panHandlers}
       >
-        <button className="modal-close" onClick={onClose} aria-label={t("common.close")}><X size={20} /></button>
+        <CloseButton onClick={onClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title">
           {sourceLabel ? t("planning.moveSectionStepTitleWithLabel", { label: sourceLabel }) : t("planning.moveSectionStepTitle")}
         </h2>
@@ -78,6 +79,7 @@ export default function MoveMealSectionModal({ currentMealTypeKey, sourceLabel, 
                 icon={m.vectorIcon}
               />
               <span className="ios-row-title">{t(`mealTypes.${m.key}`)}</span>
+              <HapticTap />
             </button>
           ))}
         </div>
