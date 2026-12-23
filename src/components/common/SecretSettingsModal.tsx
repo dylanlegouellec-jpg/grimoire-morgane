@@ -290,7 +290,7 @@ export default function SecretSettingsModal({
       {view === "nutrition" && (
         <NutritionBatchModal recipes={recipes} onSaveRecipe={onSaveRecipe} connectionStatus={connectionStatus} onClose={goToMain} />
       )}
-      {view === "trash" && <TrashModal householdId={householdId} onRestoreRecipe={onRestoreRecipe} showToast={showToast} />}
+      {view === "trash" && <TrashModal householdId={householdId} recipes={recipes} onSaveRecipe={onSaveRecipe} onRestoreRecipe={onRestoreRecipe} showToast={showToast} />}
       {view === "household" && (
         <HouseholdManagerModal
           user={user}

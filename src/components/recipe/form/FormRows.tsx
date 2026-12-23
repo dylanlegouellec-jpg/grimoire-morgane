@@ -74,6 +74,7 @@ export function IngredientRow({ row, onUpdateRow, onRemoveRow, canRemove }: Ingr
       />
       <select
         className="ing-unit"
+        aria-label={t("servingsUnit.unitLabel")}
         value={row.unit}
         onChange={(e) => onUpdateRow(row.id, "unit", e.target.value)}
       >

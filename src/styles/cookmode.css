@@ -246,8 +246,8 @@
 .group-solo-title { font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--gold-light); margin: 4px 0 0; flex-shrink: 0; }
 .steps-group { margin-bottom: 6px; }
 .steps-group-title:first-child { margin-top: 0; }
-.cookmode-nav { display: flex; gap: 12px; justify-content: space-between; margin-top: auto; }
-.cookmode-nav .seal { flex: 1; justify-content: center; }
+.cookmode-nav { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-top: auto; }
+.cookmode-nav .seal { flex: 1 1 130px; justify-content: center; }
 
 
 /* --- Actions d'une étape : minuteur --- */

@@ -357,6 +357,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Minuteur flottant hors du mode cuisine : pastille compacte (temps restant du minuteur le plus proche, « +N », état « prêt » pulsé) rendue dans <body>, qui rouvre le mode cuisine de la bonne recette ; sa croix arrête tous les minuteurs.",
   "src/utils/thumbnails.ts":
     "Miniatures des photos de recettes : dérive le chemin et l'URL publique de la miniature (~480 px) d'une photo du bucket recipe-images, et retient pour la session les miniatures manquantes et les rattrapages déjà tentés.",
+  "src/utils/unusedPhotos.ts":
+    "Récupère et efface les photos qui ne servent plus à aucune recette.",
   "src/utils/nutritionBatch.ts":
     "Estimation nutritionnelle en lot : trouve les recettes sans aucune valeur nutritionnelle et les estime une par une (avec pause, progression et arrêt possible), sans jamais toucher une recette déjà renseignée.",
   "src/utils/photoCrop.ts":
@@ -563,6 +565,8 @@ export const CODE_DOCS: Record<string, string> = {
     "La sous-vue « Sauvegarde & importation » des Réglages : exporter ou importer le grimoire, importer une fiche texte ou un lien.",
   "src/components/common/TrashModal.tsx":
     "La sous-vue « Corbeille » des Réglages : les recettes supprimées, à récupérer ou à effacer pour toujours.",
+  "src/components/common/UnusedPhotos.tsx":
+    "Corbeille : photos inutilisées, à remettre sur une recette ou à effacer.",
   "src/components/common/DeleteConfirmModal.tsx":
     "La confirmation avant de supprimer une recette.",
   "src/components/common/ErrorBoundary.tsx":
@@ -693,6 +697,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Crée la corbeille : la base y copie toute recette supprimée, et permet de la remettre dans le grimoire.",
   "supabase/migrations/20261223220000_private_storage_listing_and_personal_lists.sql":
     "Empêche un visiteur de lister les photos et les identifiants des foyers, et réserve les listes de courses personnelles à leur propriétaire.",
+  "supabase/migrations/20261224090000_unused_recipe_photos.sql":
+    "Liste les photos du foyer qui ne servent plus à aucune recette, pour la corbeille.",
   "scripts/countLoc.ts":
     "Compte les lignes de code de src/ au moment du build, pour le chiffre « lignes de code » du Panneau de Diagnostics.",
   "scripts/buildInfo.ts":

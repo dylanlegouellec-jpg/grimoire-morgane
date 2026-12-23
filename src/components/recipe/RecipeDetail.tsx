@@ -303,7 +303,7 @@ export default function RecipeDetail({ recipe, onClose, onCook, onEdit, shareTex
             animateItems={!hasTurned}
             folio={folioFor(recipe)}
           />
-          <div className="detail-scroll-hint">· · ·</div>
+          <div className="detail-scroll-hint" aria-hidden="true">· · ·</div>
         </motion.div>
         {/* Annonce la nouvelle page aux lecteurs d'écran. */}
         <div className="recipe-pager-sr" aria-live="polite">

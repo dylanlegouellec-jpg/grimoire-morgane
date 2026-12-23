@@ -388,7 +388,6 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
                       className="planning-day-toggle"
                       onClick={() => toggleDay(iso, todayFlag)}
                       aria-expanded={expanded}
-                      aria-label={t(expanded ? "planning.collapseDay" : "planning.expandDay", { day: dayLabel })}
                     >
                       <ChevronDown size={16} className={`planning-day-chevron ${expanded ? "expanded" : ""}`} aria-hidden="true" />
                       <span className="planning-day-label">

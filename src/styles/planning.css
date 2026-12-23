@@ -59,7 +59,8 @@
 .planning-day-chevron.expanded { transform: rotate(0deg); }
 .planning-day-label {
   font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 0.5px; color: var(--ink);
-  display: flex; align-items: center; gap: 8px; min-width: 0;
+  /* « Aujourd'hui » passe au-dessus de la date si la place manque. */
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0;
 }
 .planning-today-badge {
   font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.5px; text-transform: uppercase;

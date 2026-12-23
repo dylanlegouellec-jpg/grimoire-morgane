@@ -24,7 +24,7 @@
 }
 .field-row { display: flex; gap: 10px; max-width: 100%; }
 .field-row .field { flex: 1; min-width: 0; }
-.field-discreet { opacity: 0.8; }
+.field-discreet { opacity: 0.9; }
 .field-discreet span { font-size: 0.72rem; }
 /* Bouton qui ouvre le sélecteur à roues (Temps/Portions, voir
    WheelPickerModal) — même apparence que .field input pour rester
@@ -89,7 +89,7 @@
   background: rgba(179,135,42,0.1); border: 1px solid rgba(179,135,42,0.4); border-radius: 8px; padding: 8px 10px;
 }
 .add-ingredient-btn { display: block; margin: 2px 0 18px; }
-.long-press-hint { font-family: 'EB Garamond', serif; text-transform: none; letter-spacing: 0; font-style: italic; opacity: 0.65; font-size: 0.7rem; }
+.long-press-hint { font-family: 'EB Garamond', serif; text-transform: none; letter-spacing: 0; font-style: italic; color: var(--ink-soft); opacity: 0.9; font-size: 0.7rem; }
 
 /* --- Étapes structurées (formulaire) --- */
 .step-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }

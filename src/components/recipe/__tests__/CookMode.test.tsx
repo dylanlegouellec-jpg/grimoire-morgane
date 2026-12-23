@@ -32,6 +32,8 @@ const RECIPE = {
 
 const STEP1 = "Faire bouillir l'eau 2 min";
 const card = (text: string) => screen.getByText(text, { selector: ".cookmode-step-text" }).closest(".cookmode-step-card") as HTMLElement;
+// La case à cocher est le rond de l'étape (la carte contient aussi le minuteur).
+const check = (text: string) => card(text).querySelector("[role=checkbox]") as HTMLElement;
 const timerBtn = (text: string) => card(text).querySelector(".step-timer-btn") as HTMLElement;
 const nextGroup = () => fireEvent.click(document.querySelectorAll(".group-nav-btn")[1]);
 
@@ -161,7 +163,7 @@ describe("CookMode — lecture à voix haute", () => {
     fireEvent.touchEnd(card(STEP1));
     fireEvent.click(card(STEP1));
     expect(card(STEP1)).toHaveClass("done");
-    expect(card(STEP1)).toHaveAttribute("aria-checked", "true");
+    expect(check(STEP1)).toHaveAttribute("aria-checked", "true");
     act(() => { vi.advanceTimersByTime(PRESS * 2); });
     expect(speak).not.toHaveBeenCalled();
 
@@ -204,13 +206,13 @@ describe("CookMode — lecture à voix haute", () => {
 
   it("clavier : Entrée / Espace cochent, l'astuce d'appui long est annoncée", () => {
     render(<CookMode recipe={RECIPE} onClose={() => {}} />);
-    const c = card(STEP1);
+    const c = check(STEP1);
     expect(c).toHaveAttribute("role", "checkbox");
     expect(c).toHaveAttribute("tabindex", "0");
     expect(c).toHaveAttribute("aria-description");
     fireEvent.keyDown(c, { key: "Enter" });
     expect(card(STEP1)).toHaveClass("done");
-    fireEvent.keyDown(card(STEP1), { key: " " });
+    fireEvent.keyDown(check(STEP1), { key: " " });
     expect(card(STEP1)).not.toHaveClass("done");
     expect(speak).not.toHaveBeenCalled();
   });
@@ -241,7 +243,7 @@ describe("CookMode — lecture à voix haute", () => {
   it("sans synthèse vocale : l'appui long ne lit rien et l'étape reste cochable", () => {
     delete (window as { speechSynthesis?: unknown }).speechSynthesis;
     render(<CookMode recipe={RECIPE} onClose={() => {}} pressDuration={PRESS} />);
-    expect(card(STEP1)).not.toHaveAttribute("aria-description");
+    expect(check(STEP1)).not.toHaveAttribute("aria-description");
     longPress(card(STEP1));
     expect(speak).not.toHaveBeenCalled();
     // Pas d'appui long possible : le relâchement compte comme un appui court.

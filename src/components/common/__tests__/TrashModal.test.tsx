@@ -13,14 +13,14 @@ afterEach(cleanup);
 
 it("récupère une recette", async () => {
   const onRestoreRecipe = vi.fn(async () => true);
-  render(<TrashModal householdId="f" onRestoreRecipe={onRestoreRecipe} />);
+  render(<TrashModal householdId="f" recipes={[]} onSaveRecipe={vi.fn()} onRestoreRecipe={onRestoreRecipe} />);
   fireEvent.click(await screen.findByRole("button", { name: "Récupérer Pains au lait" }));
   await waitFor(() => expect(screen.queryByText("Pains au lait")).toBeNull());
   expect(onRestoreRecipe).toHaveBeenCalledWith(expect.objectContaining({ id: "a", title: "Pains au lait" }));
 });
 
 it("n'efface pour toujours qu'au second appui", async () => {
-  render(<TrashModal householdId="f" onRestoreRecipe={vi.fn()} />);
+  render(<TrashModal householdId="f" recipes={[]} onSaveRecipe={vi.fn()} onRestoreRecipe={vi.fn()} />);
   fireEvent.click(await screen.findByRole("button", { name: "Effacer Pains au lait pour toujours" }));
   expect(deleteRow).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Confirmer : effacer" }));
@@ -29,7 +29,7 @@ it("n'efface pour toujours qu'au second appui", async () => {
 
 it("panne : le dit et permet de réessayer", async () => {
   fetchTable.mockRejectedValueOnce(new Error("réseau"));
-  render(<TrashModal householdId="f" onRestoreRecipe={vi.fn()} />);
+  render(<TrashModal householdId="f" recipes={[]} onSaveRecipe={vi.fn()} onRestoreRecipe={vi.fn()} />);
   fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
   expect(await screen.findByText("Pains au lait")).toBeTruthy();
 });

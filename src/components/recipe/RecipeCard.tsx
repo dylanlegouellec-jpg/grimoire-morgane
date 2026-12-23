@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 import { Clock, Heart, Users, Utensils } from "lucide-react";
 import { NUTRI_COLORS, estimateNutriscoreLocal } from "../../utils/nutriscore";
@@ -88,18 +88,10 @@ function RecipeCard({
     onOpen(recipe);
   };
 
-  // La carte est un <div> (pas un <button>) pour pouvoir contenir le
-  // bouton favori sans imbriquer un <button> dans un autre, invalide en
-  // HTML — mais un <div onClick> seul n'est ni focusable au clavier, ni
-  // annoncé comme un contrôle par un lecteur d'écran. role="button" +
-  // tabIndex + ce gestionnaire clavier (Entrée/Espace, comportement natif
-  // d'un vrai bouton) comblent les deux à la main.
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      handleClick();
-    }
-  };
+  // Toute la carte réagit au toucher, mais pour le clavier et les lecteurs
+  // d'écran le vrai bouton est le titre (.card-open) : une carte
+  // role="button" contenait le bouton favori, un bouton dans un bouton. Le
+  // clic du titre remonte à la carte (onClick), rien à dupliquer.
 
   // Fondu/zoom d'entrée — Framer Motion, animate() impératif via useAnimate,
   // posé sur un ENFANT dédié (`.card-fade-wrap`, voir plus bas), jamais sur
@@ -183,10 +175,6 @@ function RecipeCard({
         // repositionnement animé rencontrés précédemment.
         style={hidden ? { display: "none" } : undefined}
         onClick={handleClick}
-        onKeyDown={handleKeyDown}
-        role="button"
-        tabIndex={hidden ? -1 : 0}
-        aria-label={translateRecipeText(recipe.title, language)}
         {...cardLongPress.handlers}
         // Dès le contact du doigt : la photo pleine taille de la fiche
         // commence à se préparer (voir warmFullPhoto) avant même le clic.
@@ -254,7 +242,7 @@ function RecipeCard({
                 <span className="nutri-badge" style={{ background: NUTRI_COLORS[nutri] }}>{nutri}</span>
               )}
             </div>
-            <h3>{translateRecipeText(recipe.title, language)}</h3>
+            <h3><button type="button" className="card-open">{translateRecipeText(recipe.title, language)}</button></h3>
             <div className="card-meta">
               <span><Clock size={13} /> {recipe.time} min</span>
               {/* Personnes : l'icône 👥 et le nombre, comme toujours ; à l'unité :

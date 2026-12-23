@@ -323,3 +323,26 @@
   :root .onboarding-step-counter { margin: 4px 0 0 !important; }
   :root .onboarding-footer { margin-top: 6px; }
 }
+
+/* ==================================================================== */
+/*  PORTRAIT                                                            */
+/* ==================================================================== */
+@media (orientation: portrait) {
+  /* Le bouton « + » flottant recouvrait la fin de la page. */
+  body:has(.fab) .grimoire-app { padding-bottom: 180px; }
+}
+/* Tablette debout : toute la largeur, plus de cartes par ligne, au lieu
+   d'une colonne de téléphone avec le bouton « + » perdu à côté. */
+@media (orientation: portrait) and (min-width: 700px) {
+  .grimoire-app, .loading-screen { max-width: none; }
+  .recipes-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .modal, .grimoire-page { max-width: 640px; }
+  .modal.form-clean { max-width: 720px; }
+}
+/* Très petit téléphone (iPhone SE 1re génération) : le titre passait sous
+   le bouton des réglages, et celui des fenêtres sous la croix. */
+@media (max-width: 350px) {
+  .app-header h1 { font-size: 1.25rem; }
+  .modal .dropcap-title { font-size: 1.1rem; }
+  .nav-btn { letter-spacing: 0; padding: 8px 2px; }
+}
