@@ -20,7 +20,7 @@ describe("downloadPollinationsImage", () => {
     await vi.advanceTimersByTimeAsync(3000);
     expect((await result).type).toBe("image/jpeg");
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(onWait).toHaveBeenLastCalledWith(0);
+    expect(onWait).toHaveBeenLastCalledWith(0, 2);
   });
 
   it("limite persistante : échoue, sans jamais rendre la bannière", async () => {
