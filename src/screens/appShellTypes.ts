@@ -17,6 +17,7 @@ export interface RecipesApi {
   saveRecipe: (recipe: Recipe) => void;
   importRecipe: (parsed: ParsedRecipe, label: string) => void;
   deleteRecipe: (id: string) => void;
+  restoreRecipe: (recipe: Recipe, index?: number) => Promise<boolean>;
   toggleFavorite: (id: string) => void;
   exportGrimoire: () => void;
   handleImportFile: (e: ChangeEvent<HTMLInputElement>) => void;

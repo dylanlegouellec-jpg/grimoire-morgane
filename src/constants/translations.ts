@@ -675,8 +675,8 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
       },
       delete: {
         title: "Supprimer la recette ?",
-        bodyBefore: "Voulez-vous vraiment supprimer ",
-        bodyAfter: " de ton Grimoire ? Cette action est définitive.",
+        bodyBefore: "Veux-tu vraiment supprimer ",
+        bodyAfter: " de ton Grimoire ? Tu pourras la récupérer dans Réglages › Corbeille.",
       },
       importConfirm: {
         title: "Nouvelle recette reçue",
@@ -909,6 +909,23 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
     },
     cookFixes: {
       longPressHint: "Maintiens appuyé pour lire l'étape à voix haute.",
+    },
+    trash: {
+      title: "Corbeille",
+      hint: "Les recettes supprimées restent ici tant que tu ne les effaces pas toi-même. Tout le foyer peut les récupérer.",
+      empty: "La corbeille est vide.",
+      loading: "Ouverture de la corbeille…",
+      loadFailed: "Corbeille indisponible. Vérifie ta connexion.",
+      retry: "Réessayer",
+      deletedOn: "Supprimée le {date}",
+      restore: "Récupérer",
+      restoreLabel: "Récupérer {title}",
+      restored: "Recette récupérée !",
+      restoreFailed: "Impossible de récupérer la recette. Elle est toujours dans la corbeille.",
+      deleteForever: "Effacer pour toujours",
+      deleteForeverLabel: "Effacer {title} pour toujours",
+      deleteForeverConfirm: "Confirmer : effacer",
+      deleteFailed: "Impossible d'effacer la recette.",
     },
     nutritionBatch: {
       settingsRow: "Estimer la nutrition des recettes",
@@ -1684,7 +1701,7 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
       delete: {
         title: "Delete this recipe?",
         bodyBefore: "Do you really want to remove ",
-        bodyAfter: " from your Grimoire? This can't be undone.",
+        bodyAfter: " from your Grimoire? You can get it back from Settings › Trash.",
       },
       importConfirm: {
         title: "New recipe received",
@@ -1917,6 +1934,23 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
     },
     cookFixes: {
       longPressHint: "Press and hold to hear this step read aloud.",
+    },
+    trash: {
+      title: "Trash",
+      hint: "Deleted recipes stay here until you erase them yourself. Anyone in the household can get them back.",
+      empty: "The trash is empty.",
+      loading: "Opening the trash…",
+      loadFailed: "Trash unavailable. Check your connection.",
+      retry: "Try again",
+      deletedOn: "Deleted on {date}",
+      restore: "Restore",
+      restoreLabel: "Restore {title}",
+      restored: "Recipe restored!",
+      restoreFailed: "Couldn't restore the recipe. It is still in the trash.",
+      deleteForever: "Erase forever",
+      deleteForeverLabel: "Erase {title} forever",
+      deleteForeverConfirm: "Confirm: erase",
+      deleteFailed: "Couldn't erase the recipe.",
     },
     nutritionBatch: {
       settingsRow: "Estimate recipe nutrition",

@@ -6,9 +6,10 @@
 /*  balise <img> qui demande. On télécharge donc nous-mêmes, en attendant   */
 /*  notre tour, pour ranger ensuite la vraie image dans notre stockage.      */
 /* ------------------------------------------------------------------ */
-const MAX_ATTEMPTS = 4;
+const MAX_ATTEMPTS = 5;
 const DEFAULT_WAIT_S = 45;
 const MAX_WAIT_S = 90;
+const RETRY_ERROR_S = 10;
 
 export function isPollinationsUrl(url: string | null | undefined): boolean {
   return !!url && url.startsWith("https://image.pollinations.ai/");
@@ -34,14 +35,15 @@ export async function downloadPollinationsImage(url: string, { signal, onWait }:
     const res = await fetch(url, { mode: "cors", credentials: "omit", signal });
     const retryAfter = Number(res.headers.get("retry-after")) || 0;
     const limited = res.status === 402 || res.status === 429 || retryAfter > 0;
-    if (!limited) {
+    // 5xx : panne passagère du service, fréquente quand il est chargé.
+    if (!limited && res.status < 500) {
       if (!res.ok) throw new Error(`Illustration indisponible (${res.status})`);
       const blob = await res.blob();
       if (!blob.type.startsWith("image/")) throw new Error("Illustration indisponible (réponse inattendue)");
       return blob;
     }
-    if (attempt >= MAX_ATTEMPTS) throw new Error("Illustration indisponible (limite gratuite atteinte)");
-    for (let left = Math.min(retryAfter || DEFAULT_WAIT_S, MAX_WAIT_S) + 1; left > 0; left--) {
+    if (attempt >= MAX_ATTEMPTS) throw new Error(`Illustration indisponible (${limited ? "limite gratuite atteinte" : `panne ${res.status}`})`);
+    for (let left = Math.min(retryAfter || (limited ? DEFAULT_WAIT_S : RETRY_ERROR_S), MAX_WAIT_S) + 1; left > 0; left--) {
       onWait?.(left);
       await wait(1000, signal);
     }

@@ -4,7 +4,7 @@ import { nextId } from "../utils/helpers";
 import { normalizeIngredientList } from "../utils/ingredients";
 import { normalizeServingsUnit } from "../utils/servingsUnit";
 import { resolveIllustrationKey } from "../components/art";
-import { insertRow, updateRow, deleteRow, mapRecipeToRow } from "../utils/supabase";
+import { insertRow, updateRow, deleteRow, callRpc, mapRecipeToRow } from "../utils/supabase";
 import { translateCurrent } from "../utils/i18n";
 import type { NormalizedIngredient } from "../utils/ingredients";
 import type { StepEntry } from "../utils/helpers";
@@ -78,6 +78,9 @@ export default function useRecipes({ householdId, initialRecipes = [], showToast
   const recipesRef = useRef(recipes);
   recipesRef.current = recipes;
 
+  // Suppressions en cours d'envoi, attendues par restoreRecipe.
+  const pendingDeletes = useRef(new Map<string, Promise<void>>());
+
   const saveRecipe = useCallback(async (recipe: Recipe) => {
     const exists = recipesRef.current.some((r) => r.id === recipe.id);
     setRecipes((prev) => (exists ? prev.map((r) => (r.id === recipe.id ? recipe : r)) : [recipe, ...prev]));
@@ -147,12 +150,35 @@ export default function useRecipes({ householdId, initialRecipes = [], showToast
     const previous = recipesRef.current;
     setRecipes((prev) => prev.filter((r) => r.id !== id));
     if (!SUPABASE_READY) return;
+    // La base copie elle-même la recette dans la corbeille (déclencheur
+    // recipe_to_trash, voir supabase/migrations).
+    const request = deleteRow("recipes", id);
+    pendingDeletes.current.set(id, request);
     try {
-      await deleteRow("recipes", id);
+      await request;
     } catch (err) {
       console.error(err);
       setRecipes(previous);
       showToast(translateCurrent("messages.recipes.deleteFailed"));
+    }
+  }, [showToast]);
+
+  // Remet une recette supprimée (« Annuler » ou corbeille). Renvoie false si
+  // la base a refusé.
+  const restoreRecipe = useCallback(async (recipe: Recipe, index = 0): Promise<boolean> => {
+    setRecipes((prev) => (prev.some((r) => r.id === recipe.id) ? prev : [...prev.slice(0, index), recipe, ...prev.slice(index)]));
+    if (!SUPABASE_READY) return true;
+    try {
+      // « Annuler » tapé avant la fin de la suppression : on la laisse finir,
+      // sinon elle effacerait la recette juste après son retour.
+      await pendingDeletes.current.get(recipe.id)?.catch(() => {});
+      await callRpc("restore_recipe", { p_id: recipe.id });
+      return true;
+    } catch (err) {
+      console.error(err);
+      setRecipes((prev) => prev.filter((r) => r.id !== recipe.id));
+      showToast(translateCurrent("trash.restoreFailed"));
+      return false;
     }
   }, [showToast]);
 
@@ -231,6 +257,7 @@ export default function useRecipes({ householdId, initialRecipes = [], showToast
     replaceRecipeImage,
     importRecipe,
     deleteRecipe,
+    restoreRecipe,
     toggleFavorite,
     exportGrimoire,
     handleImportFile,

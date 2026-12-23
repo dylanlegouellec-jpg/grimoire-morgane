@@ -387,6 +387,9 @@
 .seal:hover:not(:disabled) { background: var(--seal-bg-hover); }
 .seal:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--seal-shadow); }
 .seal:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Action destructrice : rouge, pour ne pas la confondre avec « Annuler ». */
+.seal-danger, .seal-danger:hover:not(:disabled) { background: #8f2f2f; border-color: #6e2222; color: #fff; }
+.seal-danger { box-shadow: 0 3px 0 #5c1c1c, 0 6px 12px rgba(0,0,0,0.15); }
 
 .fab {
   /* Ancré directement aux coins du viewport plutôt que calculé depuis la

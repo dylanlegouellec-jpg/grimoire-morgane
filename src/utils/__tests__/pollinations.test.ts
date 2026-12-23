@@ -28,7 +28,14 @@ describe("downloadPollinationsImage", () => {
     const result = expect(downloadPollinationsImage(URL_IA)).rejects.toThrow("limite");
     await vi.advanceTimersByTimeAsync(300_000);
     await result;
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
+  it("panne passagère (503) : réessaie", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 503 })).mockResolvedValueOnce(image());
+    const result = downloadPollinationsImage(URL_IA);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect((await result).type).toBe("image/jpeg");
   });
 
   it("s'arrête dès l'abandon", async () => {
