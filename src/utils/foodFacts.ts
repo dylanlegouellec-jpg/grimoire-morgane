@@ -42,24 +42,30 @@ const ROWS: Row[] = [
   ["cacao", 355, 20, 14, 21, 1, 13, 0.1, 29],
   ["nesquik|chocolat en poudre", 380, 4.5, 80, 3, 76, 1.5, 0.3, 6],
   ["nutella|pate a tartiner", 539, 6, 57, 30, 56, 11, 0.1, 4],
-  ["pepites de chocolat|chocolat noir|chocolat", 546, 5, 46, 31, 42, 19, 0.02, 9],
+  ["chocolat noir 70%", 570, 8, 34, 42, 29, 25, 0.02, 11],
+  ["pepites de chocolat|chocolat noir|chocolat", 501, 5, 46, 31, 42, 19, 0.02, 9],
   ["beurre de cacahuete", 600, 25, 15, 50, 6, 9, 0.5, 6],
   ["lait concentre sucre", 325, 8, 55, 8.7, 55, 5.5, 0.3, 0],
   ["lait concentre", 135, 6.5, 10, 7.5, 10, 4.8, 0.3, 0],
+  ["lait en poudre", 435, 30, 45, 15, 45, 9.5, 1, 0],
+  ["lait entier", 65, 3.3, 4.8, 3.6, 4.8, 2.4, 0.1, 0],
+  ["lait ecreme", 34, 3.4, 4.8, 0.1, 4.8, 0.1, 0.1, 0],
   ["lait de coco|creme de coco", 190, 2, 3, 19, 2, 17, 0.05, 1],
   ["lait d'amande|boisson aux amandes", 24, 0.5, 3, 1.1, 2.5, 0.1, 0.1, 0.3],
-  ["pomme de terre|patate", 77, 2, 17, 0.1, 0.8, 0, 0.01, 2],
   ["patate douce", 86, 1.6, 20, 0.1, 6, 0, 0.1, 3],
+  ["pomme de terre|patate", 77, 2, 17, 0.1, 0.8, 0, 0.01, 2],
   ["noix de coco|coco rapee", 660, 6, 8, 65, 6, 57, 0.05, 15],
   ["haricot vert", 31, 1.8, 4, 0.2, 2, 0, 0.01, 3.4, "P"],
   ["creme patissiere", 165, 4, 22, 6, 17, 3, 0.1, 0],
   ["creme de marron", 250, 1.2, 60, 0.6, 50, 0.1, 0.02, 3],
+  ["noix de muscade", 335, 11, 40, 9, 4, 1.5, 0.1, 25],
+  ["saint-jacques", 85, 17, 3, 0.7, 0, 0.2, 0.4, 0],
   ["vinaigre", 20, 0, 0.6, 0, 0.4, 0, 0.02, 0],
   ["fleur d'oranger|arome|extrait|colorant|poudre doree", 0, 0, 0, 0, 0, 0, 0, 0],
   // Œufs
   ["jaune d'oeuf", 322, 16, 3.6, 27, 0.6, 9.5, 0.12, 0],
   ["blanc d'oeuf", 52, 11, 0.7, 0.2, 0.7, 0, 0.42, 0],
-  ["oeuf", 155, 13, 1, 11, 1, 3.3, 0.35, 0],
+  ["oeuf", 141, 12.6, 0.7, 9.8, 0.4, 3, 0.35, 0],
   // Pâtes, pains, biscuits
   ["pate brisee|pate sablee", 449, 6, 44, 27, 3, 13, 1, 2],
   ["pate feuilletee", 378, 6, 34, 24, 1.5, 14, 1, 2],
@@ -78,15 +84,16 @@ const ROWS: Row[] = [
   ["riz", 350, 7, 78, 0.8, 0.3, 0.2, 0.01, 1.4],
   ["pates|spaghetti|tagliatelle|macaroni|lasagne", 355, 12, 71, 1.7, 3, 0.4, 0.01, 3.5],
   // Sucres
-  ["sucre glace|sucre roux|sucre blanc|sucre vanille|sucre|cassonade", 387, 0, 100, 0, 100, 0, 0, 0],
+  ["sucre glace|sucre roux|sucre blanc|sucre vanille|sucre|cassonade", 400, 0, 100, 0, 100, 0, 0, 0],
   ["sirop de glucose", 316, 0, 79, 0, 40, 0, 0.1, 0],
   ["sirop|miel", 304, 0.3, 82, 0, 80, 0, 0.02, 0],
   ["confiture|gelee de fruit", 250, 0.4, 61, 0.1, 58, 0, 0.03, 1],
   ["caramel", 390, 1, 80, 8, 65, 5, 0.6, 0],
   // Laitages
-  ["beurre demi-sel|beurre sale", 717, 0.8, 0.8, 81, 0.8, 54, 2, 0],
-  ["beurre", 717, 0.8, 0.8, 81, 0.8, 54, 0.03, 0],
+  ["beurre demi-sel|beurre sale", 744, 0.8, 0.8, 82, 0.8, 54, 2, 0],
+  ["beurre", 744, 0.8, 0.8, 82, 0.8, 54, 0.03, 0],
   ["mascarpone", 400, 4.5, 4.5, 41, 4.5, 28, 0.1, 0],
+  ["creme legere|creme fraiche legere|creme liquide legere|creme epaisse legere", 162, 2.8, 4, 15, 4, 10, 0.1, 0],
   ["creme fraiche|creme liquide|creme fleurette|creme entiere|creme", 292, 2.2, 3, 30, 3, 20, 0.08, 0],
   ["skyr", 63, 11, 4, 0.2, 4, 0.1, 0.12, 0],
   ["fromage blanc|petit suisse|faisselle", 75, 7.5, 4, 3.2, 4, 2.1, 0.1, 0],
@@ -122,15 +129,16 @@ const ROWS: Row[] = [
   ["concentre de tomate", 90, 4.3, 16, 0.5, 13, 0.1, 0.5, 4, "P"],
   ["sauce soja sucree", 200, 5, 45, 0, 40, 0, 9, 0],
   ["sauce soja", 65, 8, 6, 0.1, 1, 0, 14, 0],
-  ["bouillon", 200, 10, 20, 9, 5, 5, 45, 0],
+  ["cube de bouillon|bouillon cube|bouillon en poudre", 200, 10, 20, 9, 5, 5, 45, 0],
+  ["bouillon", 5, 0.4, 0.5, 0.2, 0.2, 0.1, 0.8, 0],
   ["moutarde", 150, 7, 5, 11, 3, 0.7, 5, 4],
   ["mayonnaise", 700, 1.3, 1.5, 76, 1.3, 6, 1.3, 0],
   ["huile de coco|huile de palme", 884, 0, 0, 100, 0, 80, 0, 0],
   ["huile", 884, 0, 0, 100, 0, 13, 0, 0],
   ["olive", 160, 1.2, 2, 16, 0.3, 2.3, 3, 4, "P"],
-  ["levure chimique|bicarbonate", 53, 0, 28, 0, 0, 0, 27, 0],
+  ["levure chimique|bicarbonate", 112, 0, 28, 0, 0, 0, 27, 0],
   ["levure de boulanger|levure boulangere", 200, 24, 18, 4, 0, 0.6, 0.2, 14],
-  ["sachet de levure|levure", 53, 0, 28, 0, 0, 0, 27, 0],
+  ["sachet de levure|levure", 112, 0, 28, 0, 0, 0, 27, 0],
   ["gelatine", 350, 86, 0, 0, 0, 0, 0.6, 0],
   ["vanille", 288, 0.1, 13, 0.1, 13, 0, 0, 0],
   // Légumes
@@ -152,9 +160,11 @@ const ROWS: Row[] = [
   ["raisin sec|datte|pruneau|abricot sec|figue seche", 290, 2.8, 66, 0.5, 62, 0.1, 0.03, 7, "P"],
   ["pomme|poire|peche|abricot|orange|clementine|mangue|ananas|kiwi|cerise|raisin|prune|melon|rhubarbe|fruit", 55, 0.7, 12, 0.3, 11, 0.1, 0.01, 2, "P"],
   // Épices et boissons
-  ["curry|curcuma|paprika|cumin|cannelle|gingembre|poivre|piment|muscade|epice|herbe|persil|basilic|thym|laurier|coriandre|ciboulette|menthe", 280, 11, 40, 9, 4, 1.5, 0.1, 25],
+  ["curry|quatre-epices|curcuma|paprika|cumin|cannelle|gingembre|poivre|piment|muscade|epice|herbe|persil|basilic|thym|laurier|coriandre|ciboulette|menthe", 335, 11, 40, 9, 4, 1.5, 0.1, 25],
   ["cafe|the|eau", 1, 0, 0, 0, 0, 0, 0, 0],
-  ["vin|rhum|biere|cognac|marsala|amaretto", 120, 0.1, 5, 0, 5, 0, 0, 0],
+  ["rhum|cognac|calvados|amaretto|grand marnier", 250, 0, 5, 0, 5, 0, 0, 0],
+  ["biere|cidre", 42, 0.4, 3.5, 0, 2, 0, 0, 0],
+  ["vin|marsala|porto", 90, 0.1, 3, 0, 2, 0, 0, 0],
 ];
 
 export function normalizeFood(text: unknown): string {
@@ -198,6 +208,13 @@ export function lookupFood(name: unknown): FoodProfile | null {
 /* --- Poids ---------------------------------------------------------- */
 // Mesures écrites DANS le nom (« 2 | | càs de crème »), puis poids d'une pièce.
 const NAME_MEASURES: [RegExp, number][] = [
+  [/^noix de beurre/, 10],
+  [/^noisettes? de beurre/, 5],
+  [/^filets? (d'|de )huile/, 10],
+  [/^zestes? /, 3],
+  [/^poignees? /, 30],
+  [/^tranches? /, 40],
+  [/^cubes? de bouillon|^bouillon cube/, 10],
   [/^(optionnel|facultatif)|quelques gouttes|pointe de couteau|^pincees? /, 1],
   [/^(cas|cs|c\. ?a ?s\.?|c\. ?a soupe|cuilleres? a soupe)( de| d')/, 15],
   [/^(cac|cc|c\. ?a ?c\.?|c\. ?a cafe|cuilleres? a cafe)( de| d')/, 5],
@@ -214,6 +231,7 @@ const PIECE_WEIGHTS: [RegExp, number][] = [
   [/vanille/, 3],
   [/colorant|arome|extrait/, 1],
   [/^eclats? /, 15],
+  [/curry|curcuma|paprika|cumin|cannelle|gingembre|poivre|piment|muscade|epice|persil|basilic|thym|laurier|coriandre|ciboulette|menthe|^sel\b/, 2],
   [/gelatine/, 2],
   [/crepes? dentelle/, 10],
   [/biscuits? a la cuillere|boudoirs?/, 200],
@@ -267,7 +285,9 @@ export function foodGrams(ing: FoodIngredient): number {
   if (/cafe|^cac$|^cc$/.test(u)) return qty * 5;
   if (/botte/.test(u)) return qty * 30;
   if (/gousse/.test(u)) return qty * (/vanille/.test(name) ? 3 : 5);
-  const measure = NAME_MEASURES.find(([re]) => re.test(name)) ?? PIECE_WEIGHTS.find(([re]) => re.test(name));
+  // Unité libre du foyer (« 1 tasse », « 2 tranches ») : lue comme si elle était dans le nom.
+  const full = u && !/^pieces?$/.test(u) ? `${u} de ${name}` : name;
+  const measure = NAME_MEASURES.find(([re]) => re.test(full) || re.test(name)) ?? PIECE_WEIGHTS.find(([re]) => re.test(full));
   return qty * (measure ? measure[1] : DEFAULT_PIECE_GRAMS);
 }
 

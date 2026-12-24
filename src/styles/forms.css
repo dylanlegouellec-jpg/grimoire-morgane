@@ -55,6 +55,8 @@
   display: flex; align-items: center; gap: 6px; margin-bottom: 12px;
   color: var(--gold-text); font-family: 'EB Garamond', serif; font-size: 0.92rem;
 }
+/* « Estimer les parts » : le texte d'aide reste collé à son bouton. */
+.servings-estimate-hint { font-style: normal; margin: -6px 0 12px; }
 .nutrition-estimate-btn:disabled { opacity: 0.6; cursor: default; }
 
 /* --- Ingrédients structurés (formulaire) --- */

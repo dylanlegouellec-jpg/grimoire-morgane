@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from "motion/react";
-import { Wand2 } from "lucide-react";
+import { Sparkles, Wand2 } from "lucide-react";
 import { nextId, extractCodeFromInput, decodeRecipeCode, triggerHaptic, formatDurationMinutes } from "../../utils/helpers";
 import { fetchNutriscoreGrade } from "../../utils/nutriscoreClient";
 import { playSuccessSound } from "../../utils/audioUtils";
@@ -31,6 +31,7 @@ import {
 import { IngredientsEditor, StepsEditor } from "./form/RowEditors";
 import NutritionSection from "./form/NutritionSection";
 import ServingsPickerModal from "./form/ServingsPickerModal";
+import { estimateServings } from "../../utils/servingsEstimate";
 import { normalizeServingsUnit, servingsUnitFor, unitServingsText } from "../../utils/servingsUnit";
 import {
   FLIGHT_MS,
@@ -93,6 +94,32 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
   const [showTimeWheel, setShowTimeWheel] = useState(false);
   const [showServingsWheel, setShowServingsWheel] = useState(false);
   const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
+
+  // Dernière estimation nutritionnelle : tant qu'elle n'est pas retouchée à la
+  // main, elle suit le nombre de portions (sinon elle resterait fausse).
+  const lastEstimate = useRef<NutritionValues | null>(null);
+  const applyServings = (next: number, unit: string | null) => {
+    const ratio = (Number(servings) || 4) / next;
+    if (lastEstimate.current && lastEstimate.current === nutrition && ratio !== 1) {
+      const scale = (v: string | number, decimals = 1) => scalePerServing(Number(v), ratio, decimals) ?? "";
+      const scaled = { calories: scale(nutrition.calories, 0), protein: scale(nutrition.protein), carbs: scale(nutrition.carbs), fat: scale(nutrition.fat) };
+      lastEstimate.current = scaled;
+      setNutrition(scaled);
+    }
+    setServings(next);
+    setServingsUnit(unit);
+  };
+  const [servingsHint, setServingsHint] = useState("");
+  const handleEstimateServings = () => {
+    triggerHaptic(15);
+    const estimate = estimateServings({ title, category, ingredients: ingredientsFromRows(ingredientRows), steps: stepsFromRows(stepRows) });
+    if (!estimate) {
+      setServingsHint(t("servingsEstimate.missing"));
+      return;
+    }
+    applyServings(estimate.servings, estimate.unit);
+    setServingsHint(t("servingsEstimate.done"));
+  };
 
   // --- Animations (voir form/createAnimations.ts) ---------------------
   // « Réduire les animations » : pas de sceau, la feuille
@@ -343,7 +370,13 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
             </button>
           </label>
         </div>
+        <button type="button" className="link-btn nutrition-estimate-btn" onClick={handleEstimateServings}>
+          <Sparkles size={15} /> {t("servingsEstimate.action")}
+          <HapticTap />
+        </button>
+        {servingsHint && <p className="hint servings-estimate-hint" role="status">{servingsHint}</p>}
         <NutritionSection
+          onEstimated={(values) => { lastEstimate.current = values; }}
           // « par cookie » plutôt que « par portion » pour une recette à l'unité.
           toggleLabel={servingsUnit ? t("servingsUnit.nutritionToggle", { unit: servingsUnitFor(servingsUnit, 1) }) : undefined}
           values={nutrition}
@@ -404,7 +437,7 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
         <ServingsPickerModal
           servings={Number(servings) || 1}
           unit={servingsUnit}
-          onSave={({ servings: s, unit }) => { setServings(s); setServingsUnit(unit); }}
+          onSave={({ servings: s, unit }) => { applyServings(s, unit); setServingsHint(""); }}
           onClose={() => setShowServingsWheel(false)}
         />
       )}

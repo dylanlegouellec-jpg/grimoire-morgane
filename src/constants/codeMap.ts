@@ -387,6 +387,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Unités des ingrédients du foyer (Réglages > Unités) : unités de base, unités ajoutées et masquées, règles d'ajout (doublons sans accents ni majuscules, longueur), menu du formulaire qui garde toujours l'unité d'une ligne, et pastilles d'unité des courses.",
   "src/utils/servingsUnit.ts":
     "Unité des portions d'une recette (« pour 20 cookies ») : nettoyage de l'unité saisie (null = personnes), accord singulier/pluriel simple et texte affiché « 20 cookies ». La mise à l'échelle des quantités reste proportionnelle au nombre.",
+  "src/utils/servingsEstimate.ts":
+    "Propose un nombre de parts (ou de cookies, crêpes, pots...) d'après le poids total des ingrédients et le nom de la recette, sans réseau : le bouton « Estimer les parts » du formulaire.",
   "src/utils/shoppingOps.ts":
     "Les modifications d'articles d'une liste de courses (ajouter, cocher, quantité, retirer, vider) : les applique sur l'appareil comme le fait le serveur, et garde de côté celles pas encore confirmées pour les réappliquer sur ce que le serveur renvoie.",
   "src/utils/i18n.ts":
