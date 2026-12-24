@@ -126,6 +126,8 @@ async function walk(folderId: string, token: string, category: string | null = n
   ];
 }
 
+// « Tiramisu.docx » : l'extension ne fait pas partie du titre.
+const titleOf = (file: DriveItem) => (file.mimeType === DOC ? file.name : file.name.replace(/\.[a-z0-9]{2,5}$/i, "")).trim();
 const isReadable = (file: DriveItem) => file.mimeType === DOC || file.mimeType.startsWith("text/");
 
 async function readText(file: DriveItem, token: string): Promise<string> {
@@ -164,7 +166,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       database(`recipes?select=title&household_id=eq.${householdId}`, auth),
     ]);
     const seenIds = new Set(seenRows.map((r) => r.file_id));
-    const inBook = found.filter((f) => recipes.some((r) => sameTitle(f.name, String(r.title || ""))));
+    const inBook = found.filter((f) => recipes.some((r) => sameTitle(titleOf(f), String(r.title || ""))));
     // Déjà dans le grimoire : noté, pour ne pas revenir si le titre change ou
     // si la recette est supprimée.
     const toMark = inBook.filter((f) => !seenIds.has(f.id)).map((f) => f.id);
@@ -175,7 +177,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const files: { id: string; name: string; category: string | null; text: string }[] = [];
     for (let i = 0; i < readable.length; i += PARALLEL) {
       files.push(...(await Promise.all(readable.slice(i, i + PARALLEL).map(async (f) => (
-        { id: f.id, name: f.name.trim(), category: f.category, text: await readText(f, token) }
+        { id: f.id, name: titleOf(f), category: f.category, text: await readText(f, token) }
       )))));
     }
     return res.status(200).json({ files, known: inBook.length, unreadable: fresh.filter((f) => !isReadable(f)).map((f) => f.name) });
