@@ -227,7 +227,7 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
       backupHint: "Pour mettre tout ton grimoire à l'abri dans un fichier, ou le récupérer.",
       exportGrimoire: "Exporter mon grimoire",
       importGrimoire: "Restaurer un grimoire",
-      importGrimoireHint: "Restaurer ajoute toutes les recettes du fichier, y compris celles que tu as déjà (elles seront alors en double).",
+      importGrimoireHint: "Restaurer ajoute seulement les recettes qui manquent. Celles que tu as déjà (même titre) ne changent pas.",
       helpSection: "Aide",
       replayTutorial: "Revoir le tutoriel",
       replayRecipeTour: "Tuto : modifier une recette",
@@ -836,6 +836,7 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
         exported: "Grimoire exporté !",
         exportFailed: "Export impossible sur cet appareil.",
         imported: "{count} recette(s) importée(s) !",
+        importedSkipped: "{count} recette(s) ajoutée(s), {skipped} déjà dans le grimoire",
         importUnreadable: "Fichier de grimoire illisible.",
       },
       pantry: {
@@ -1310,7 +1311,7 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
       backupHint: "Keep your whole grimoire safe in a file, or bring it back.",
       exportGrimoire: "Export my grimoire",
       importGrimoire: "Restore a grimoire",
-      importGrimoireHint: "Restoring adds every recipe in the file, including ones you already have (they will then appear twice).",
+      importGrimoireHint: "Restoring only adds missing recipes. The ones you already have (same title) stay unchanged.",
       helpSection: "Help",
       replayTutorial: "Replay the tutorial",
       replayRecipeTour: "Tutorial: edit a recipe",
@@ -1916,6 +1917,7 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
         exported: "Grimoire exported!",
         exportFailed: "Export isn't possible on this device.",
         imported: "{count} recipe(s) imported!",
+        importedSkipped: "{count} recipe(s) added, {skipped} already in the grimoire",
         importUnreadable: "This grimoire file can't be read.",
       },
       pantry: {

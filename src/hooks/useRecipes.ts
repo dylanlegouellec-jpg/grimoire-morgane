@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { SUPABASE_READY } from "../constants";
+import { titleKey } from "../utils/driveTitles";
 import { nextId } from "../utils/helpers";
 import { normalizeIngredientList } from "../utils/ingredients";
 import { normalizeServingsUnit } from "../utils/servingsUnit";
@@ -232,8 +233,12 @@ export default function useRecipes({ householdId, initialRecipes = [], showToast
           : Array.isArray(dataRecord.recipes)
             ? (dataRecord.recipes as Record<string, unknown>[])
             : [dataRecord];
-        const imported = list
-          .filter((r) => r && r.title)
+        const valid = list.filter((r) => r && r.title);
+        // Déjà dans le grimoire (même titre) : on garde celle du grimoire.
+        const keyOf = (title: unknown) => titleKey(String(title)) || String(title);
+        const existing = new Set(recipesRef.current.map((r) => keyOf(r.title)));
+        const imported = valid
+          .filter((r) => !existing.has(keyOf(r.title)))
           .map((r) => ({ ...r, id: nextId(), favorite: false, ingredients: normalizeIngredientList(r.ingredients) })) as unknown as Recipe[];
         setRecipes((prev) => [...imported, ...prev]);
         if (SUPABASE_READY) {
@@ -241,7 +246,8 @@ export default function useRecipes({ householdId, initialRecipes = [], showToast
             try { await insertRow("recipes", mapRecipeToRow(r as unknown as Record<string, unknown>, householdId)); } catch { /* on continue les autres */ }
           }
         }
-        showToast(translateCurrent("messages.recipes.imported", { count: imported.length }));
+        const skipped = valid.length - imported.length;
+        showToast(translateCurrent(skipped ? "messages.recipes.importedSkipped" : "messages.recipes.imported", { count: imported.length, skipped }));
       } catch {
         showToast(translateCurrent("messages.recipes.importUnreadable"));
       }
