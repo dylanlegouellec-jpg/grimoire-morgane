@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, useRef, type CSSProperties } from "react";
+import { useEffect, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from "motion/react";
 import { Wand2 } from "lucide-react";
 import { nextId, extractCodeFromInput, decodeRecipeCode, triggerHaptic, formatDurationMinutes } from "../../utils/helpers";
@@ -34,27 +34,17 @@ import ServingsPickerModal from "./form/ServingsPickerModal";
 import { normalizeServingsUnit, servingsUnitFor, unitServingsText } from "../../utils/servingsUnit";
 import {
   FLIGHT_MS,
-  INK_INTRO_MS,
   SEAL_CLOSE_MS,
   SEAL_HAPTIC,
   SEAL_IMPACT_MS,
   cardFlightTarget,
   markRecipeSealed,
-  playInkReveal,
-  type InkOrigin,
 } from "./form/createAnimations";
-import { QuillTitle, WaxSeal } from "./form/QuillAndSeal";
+import { WaxSeal } from "./form/WaxSeal";
 import HapticTap from "../common/HapticTap";
 import CloseButton from "../common/CloseButton";
 
 export { UNIT_OPTIONS } from "./form/recipeFormRows";
-
-// Gouttelettes de la tache d'encre : angle (deg), distance (px), taille
-// (px), décalage (ms) — voir .ink-drop, styles/createAnimations.css.
-const INK_DROPS: Array<[number, number, number, number]> = [
-  [-150, 70, 14, 0], [-118, 96, 9, 20], [-96, 64, 11, 10], [-172, 104, 8, 30], [-134, 128, 6, 40], [-72, 92, 8, 25], [-196, 74, 7, 15],
-];
-const inkVars = (o: InkOrigin) => ({ "--ink-x": `${o.x}px`, "--ink-y": `${o.y}px` }) as CSSProperties;
 
 /* ------------------------------------------------------------------ */
 /*  Les morceaux du formulaire vivent dans ./form/ :                    */
@@ -73,17 +63,13 @@ interface RecipeFormProps {
   onDelete: (id: string) => void;
   initialRecipe?: Recipe | null;
   pressDuration?: number;
-  /** Centre du « + » qui a demandé la création : ouverture en tache
-   *  d'encre depuis ce point (voir form/createAnimations.ts). Absent =
-   *  ouverture normale (édition, tuto, raccourci d'icône...). */
-  inkOrigin?: InkOrigin | null;
 }
 
 /* ------------------------------------------------------------------ */
 /*  FORMULAIRE DE RECETTE (création / édition)                         */
 /* ------------------------------------------------------------------ */
 
-export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, pressDuration = 750, inkOrigin }: RecipeFormProps) {
+export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, pressDuration = 750 }: RecipeFormProps) {
   const isPresent = useBodyScrollLock(true);
   const { t, language } = useTranslation();
   const isEdit = !!initialRecipe;
@@ -109,21 +95,9 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
   const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
 
   // --- Animations (voir form/createAnimations.ts) ---------------------
-  // « Réduire les animations » : ni tache d'encre ni sceau, la feuille
+  // « Réduire les animations » : pas de sceau, la feuille
   // garde sa sortie/entrée habituelle (simple fondu via MotionConfig).
   const prefersReducedMotion = useReducedMotion();
-  // Tache d'encre : CRÉATION depuis le « + » uniquement, décidée une fois
-  // au montage.
-  const [inkIntro, setInkIntro] = useState(() => !!inkOrigin && !initialRecipe && !prefersReducedMotion);
-  const [inkStart] = useState(() => inkOrigin);
-  const inkRef = useRef<HTMLDivElement | null>(null);
-  const backdropRef = useRef<HTMLDivElement | null>(null);
-  useLayoutEffect(() => {
-    if (!inkIntro || !inkStart) return undefined;
-    const cancel = playInkReveal(inkRef.current, backdropRef.current, inkStart);
-    const timer = setTimeout(() => setInkIntro(false), INK_INTRO_MS);
-    return () => { clearTimeout(timer); cancel(); };
-  }, [inkIntro, inkStart]);
   // Cachet de cire : position du sceau dans la feuille pendant le scellage,
   // puis cible du vol vers la carte (exit Framer) et fermeture demandée.
   const [sealTop, setSealTop] = useState<number | null>(null);
@@ -287,24 +261,14 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
 
   return (
     <>
-    {inkIntro && inkStart && (
-      <>
-        <div ref={inkRef} className="ink-blot" aria-hidden="true" style={inkVars(inkStart)} />
-        <div className="ink-drops" aria-hidden="true" style={inkVars(inkStart)}>
-          {INK_DROPS.map(([a, d, size, delay], i) => (
-            <span key={i} className="ink-drop" style={{ "--a": `${a}deg`, "--d": `${d}px`, "--s": `${size}px`, "--delay": `${delay}ms` } as CSSProperties} />
-          ))}
-        </div>
-      </>
-    )}
     <motion.div
-      ref={backdropRef}
-      className="modal-backdrop"
+      className="modal-backdrop form-open-fade"
       onClick={attemptClose}
       {...MODAL_BACKDROP_MOTION}
-      // Tache d'encre : le fond et la feuille sont déjà à leur état final,
-      // c'est le clip-path circulaire (playInkReveal) qui les révèle.
-      initial={inkIntro ? false : MODAL_BACKDROP_MOTION.initial}
+      // Ouverture en CSS (createAnimations.css), pas en JS : le formulaire est
+      // long à construire, et un ressort calculé en JS sautait des images
+      // pendant ce temps.
+      initial={false}
       // Vol vers la carte : la feuille est DANS ce fond, un fondu du fond
       // l'effacerait avec lui — seul l'assombrissement s'éteint.
       exit={flightExit ? { backgroundColor: "rgba(20,14,4,0)", transition: { duration: FLIGHT_MS / 1000 } } : MODAL_BACKDROP_MOTION.exit}
@@ -312,19 +276,19 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
     >
       <motion.form
         ref={setFormRef}
-        className={`modal grimoire-page form-clean modal-swipeable${inkIntro ? " form-ink-cascade" : ""}`}
+        className="modal grimoire-page form-clean modal-swipeable form-open-slide"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
         {...MODAL_SHEET_MOTION}
-        initial={inkIntro ? false : MODAL_SHEET_MOTION.initial}
+        initial={false}
         exit={flightExit ?? MODAL_SHEET_MOTION.exit}
         {...sheet.panHandlers}
       >
         <CloseButton onClick={attemptClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title" {...(isEdit ? {} : secretImport)}>
-          {isEdit ? t("recipeUi.form.titleEdit") : <QuillTitle text={t("recipeUi.form.titleNew")} play={inkIntro} />}
+          {isEdit ? t("recipeUi.form.titleEdit") : t("recipeUi.form.titleNew")}
         </h2>
 
         {!isEdit && importUnlocked && (

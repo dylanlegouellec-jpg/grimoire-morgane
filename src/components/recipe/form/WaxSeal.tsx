@@ -1,40 +1,10 @@
 import type { CSSProperties } from "react";
-import { QUILL_CHAR_MS, QUILL_START_MS } from "./createAnimations";
 
 /* ------------------------------------------------------------------ */
-/*  TITRE À LA PLUME + SCEAU DE CIRE (formulaire de recette)            */
+/*  SCEAU DE CIRE (enregistrement d'une recette)                        */
 /*  Purement visuel : les minutages et la logique sont dans              */
 /*  createAnimations.ts, les @keyframes dans styles/createAnimations.css. */
 /* ------------------------------------------------------------------ */
-
-/**
- * Titre qui s'écrit lettre par lettre, une pointe de plume dorée devant.
- * Les lettres animées sont aria-hidden : un lecteur d'écran lit le titre
- * entier, d'un bloc, dans le span masqué qui suit.
- */
-export function QuillTitle({ text, play }: { text: string; play: boolean }) {
-  if (!play) return <>{text}</>;
-  const chars = Array.from(text);
-  const style = {
-    "--quill-start": `${QUILL_START_MS}ms`,
-    "--quill-write": `${chars.length * QUILL_CHAR_MS}ms`,
-  } as CSSProperties;
-  return (
-    <>
-      <span className="quill-title" aria-hidden="true" style={style}>
-        {chars.map((c, i) => (
-          <span key={i} className="quill-char" style={{ animationDelay: `${QUILL_START_MS + i * QUILL_CHAR_MS}ms` }}>
-            {c}
-          </span>
-        ))}
-        <span className="quill-nib-track">
-          <span className="quill-nib" />
-        </span>
-      </span>
-      <span className="quill-sr">{text}</span>
-    </>
-  );
-}
 
 // Contour du cachet : un disque aux bords irréguliers (la cire écrasée
 // déborde), calculé une fois. Deux ondulations superposées pour éviter un
