@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { toISODate, isSameDay, localeFor } from "../../utils/planning";
+import { toISODate, isSameDay, localeFor, getWeekStart, formatDayLabel } from "../../utils/planning";
 import { triggerHaptic } from "../../utils/haptics";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { dateFormatter } from "../../utils/intlCache";
@@ -44,9 +44,13 @@ interface CalendarPickerProps {
   onChangeMonth: (date: Date) => void;
   selectedDate?: Date | null;
   onSelectDate: (date: Date) => void;
+  /** Nombre de repas par date ISO : marque les jours déjà remplis. */
+  mealCounts?: Map<string, number>;
+  /** Semaine à surligner (son lundi). */
+  highlightWeek?: Date;
 }
 
-export default function CalendarPicker({ viewMonth, onChangeMonth, selectedDate, onSelectDate }: CalendarPickerProps) {
+export default function CalendarPicker({ viewMonth, onChangeMonth, selectedDate, onSelectDate, mealCounts, highlightWeek }: CalendarPickerProps) {
   const { t, language } = useTranslation();
   const locale = localeFor(language);
   const days = getMonthGrid(viewMonth);
@@ -56,15 +60,13 @@ export default function CalendarPicker({ viewMonth, onChangeMonth, selectedDate,
 
   const goPrevMonth = () => {
     triggerHaptic(10);
-    const d = new Date(viewMonth);
-    d.setMonth(d.getMonth() - 1);
-    onChangeMonth(d);
+    // Toujours le 1er du mois : depuis un 31, « même jour du mois d'à côté »
+    // n'existe pas forcément et sautait un mois.
+    onChangeMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1));
   };
   const goNextMonth = () => {
     triggerHaptic(10);
-    const d = new Date(viewMonth);
-    d.setMonth(d.getMonth() + 1);
-    onChangeMonth(d);
+    onChangeMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1));
   };
 
   return (
@@ -88,11 +90,14 @@ export default function CalendarPicker({ viewMonth, onChangeMonth, selectedDate,
           const inMonth = d.getMonth() === viewMonth.getMonth();
           const isToday = isSameDay(d, today);
           const isSelected = selectedDate && isSameDay(d, selectedDate);
+          const count = mealCounts?.get(toISODate(d)) ?? 0;
+          const inWeek = highlightWeek && isSameDay(getWeekStart(d), highlightWeek);
           return (
             <button
               key={toISODate(d)}
               type="button"
-              className={`calendar-picker-day ${inMonth ? "" : "outside"} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}`}
+              className={`calendar-picker-day ${inMonth ? "" : "outside"} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""} ${count ? "filled" : ""} ${inWeek ? "in-week" : ""}`}
+              aria-label={count ? `${formatDayLabel(d, language)}, ${t(count > 1 ? "planning.dayMealCountLabel" : "planning.dayMealCountOne", { count })}` : undefined}
               onClick={() => { triggerHaptic(12); onSelectDate(d); }}
             >
               {d.getDate()}

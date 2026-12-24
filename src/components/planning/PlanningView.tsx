@@ -1,7 +1,7 @@
 import { useState } from "react";
 import BodyPortal from "../common/BodyPortal";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronDown, ChevronLeft, ChevronRight, Plus, Send, User, Users } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Plus, User, Users } from "lucide-react";
 import { getWeekStart, addWeeks, getWeekDays, toISODate, isSameDay, formatWeekRange, formatDayLabel, MEAL_TYPES, COURSE_TYPES, courseTypeInfo, courseTypeOrder } from "../../utils/planning";
 import { triggerHaptic } from "../../utils/haptics";
 import { getStoredPlanningScope, storePlanningScope } from "../../utils/localSettings";
@@ -14,6 +14,9 @@ import SegmentedControl from "../common/SegmentedControl";
 import AddMealModal from "./AddMealModal";
 import PlanningMealGroup from "./PlanningMealGroup";
 import MoveMealModal from "./MoveMealModal";
+import PlanningCalendarModal from "./PlanningCalendarModal";
+import DayOptionsModal from "./DayOptionsModal";
+import LongPressButton from "./LongPressButton";
 import { DROP_DATE_ATTR, PlanningMoveContext, buildMoveUpdates, parseISODateLocal, resolveMoveTarget, type MealSlot, type PlanningMoveApi } from "./planningMove";
 import type { Recipe } from "../../hooks/useRecipes";
 import type { MealPlanEntry } from "../../hooks/useMealPlan";
@@ -81,6 +84,10 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
   // Entrée en cours de déplacement via « Déplacer… » (menu d'appui long,
   // voir MoveMealModal.tsx/planningMove.ts) — null quand la feuille est fermée.
   const [movingEntry, setMovingEntry] = useState<MealPlanEntry | null>(null);
+  // Calendrier du plan (appui long sur le titre) et menu d'un jour (appui
+  // long sur ce jour, date ISO) — voir PlanningCalendarModal/DayOptionsModal.
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [optionsDay, setOptionsDay] = useState<string | null>(null);
   // Jours dépliés/repliés (voir isDayExpanded plus bas) — seuls les
   // BASCULEMENTS explicites de l'utilisateur sont mémorisés ici, par date
   // ISO (persiste donc d'une semaine à l'autre pour cette même date) ;
@@ -150,6 +157,16 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
     return entry.customTitle || (recipe ? translateRecipeText(recipe.title, language) : t("planning.recipeDeletedLabel"));
   };
 
+  const mealCounts = new Map<string, number>();
+  if (showCalendar) scopedMealPlan.forEach((e) => mealCounts.set(e.date, (mealCounts.get(e.date) ?? 0) + 1));
+
+  const goCurrentWeek = () => { triggerHaptic(10); setWeekStart(getWeekStart()); };
+  // Jour choisi dans le calendrier : sa semaine s'affiche, ce jour déplié.
+  const goToDay = (date: Date) => {
+    setExpandedOverrides((prev) => new Map(prev).set(toISODate(date), true));
+    setWeekStart(getWeekStart(date));
+    setShowCalendar(false);
+  };
   const goPrevWeek = () => { triggerHaptic(10); setWeekStart((w) => addWeeks(w, -1)); };
   const goNextWeek = () => { triggerHaptic(10); setWeekStart((w) => addWeeks(w, 1)); };
   // Glisser à gauche = avancer d'une semaine (comme tourner une page vers
@@ -299,10 +316,11 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
     });
   };
 
-  const handleSend = () => {
-    const recipeIds = weekEntries.map((e) => e.recipeId).filter((id): id is string => Boolean(id));
+  const sendEntries = (entries: MealPlanEntry[], emptyMessage: string) => {
+    setOptionsDay(null);
+    const recipeIds = entries.map((e) => e.recipeId).filter((id): id is string => Boolean(id));
     if (!recipeIds.length) {
-      showToast(t("planning.noMealsThisWeek"));
+      showToast(emptyMessage);
       return;
     }
     onSendToShoppingList(recipeIds);
@@ -312,7 +330,11 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
     <PlanningMoveContext.Provider value={moveApi}>
     <div className="view">
       <div className="planning-header">
-        <h2 className="dropcap-title" style={{ margin: 0, textAlign: "center" }}>{t("planning.title")}</h2>
+        <h2 className="dropcap-title" style={{ margin: 0, textAlign: "center" }}>
+          <LongPressButton className="planning-title-btn" title={t("planning.titleHint")} onTap={goCurrentWeek} onLongPress={() => setShowCalendar(true)}>
+            {t("planning.title")}
+          </LongPressButton>
+        </h2>
         {/* Semaine + portée sur une seule ligne : le toggle reste collé au
             bord droit (flex-shrink: 0), tout le reste de la largeur va au
             groupe flèches+date (.planning-week-date-group, flex: 1) — les
@@ -384,10 +406,10 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
                 // avoir à les déplier tous.
                 <div className={`planning-day ${todayFlag ? "today" : ""}`} key={iso} {...{ [DROP_DATE_ATTR]: iso }}>
                   <div className="planning-day-header">
-                    <button
-                      type="button"
+                    <LongPressButton
                       className="planning-day-toggle"
-                      onClick={() => toggleDay(iso, todayFlag)}
+                      onTap={() => toggleDay(iso, todayFlag)}
+                      onLongPress={() => setOptionsDay(iso)}
                       aria-expanded={expanded}
                     >
                       <ChevronDown size={16} className={`planning-day-chevron ${expanded ? "expanded" : ""}`} aria-hidden="true" />
@@ -403,7 +425,7 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
                           {dayEntries.length}
                         </span>
                       )}
-                    </button>
+                    </LongPressButton>
                     <button
                       type="button"
                       className="planning-add-btn"
@@ -444,12 +466,6 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
         </AnimatePresence>
       </div>
 
-      <div className="planning-send-wrap">
-        <Seal tone="gold" onClick={handleSend}>
-          <Send size={15} /> {t("planning.sendToShopping")}
-        </Seal>
-      </div>
-
       {/* Masqué en mode réorganisation (voir bannière ci-dessous) : ajouter un
           repas n'a pas de sens pendant qu'on réordonne, et son coin bas-droit
           chevaucherait de toute façon la bannière. */}
@@ -473,6 +489,28 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
           <Seal tone="gold" onClick={toggleReorderMode}>{t("planning.reorderBannerConfirm")}</Seal>
         </div>
       )}
+
+      <AnimatePresence>
+        {showCalendar && (
+          <PlanningCalendarModal
+            weekStart={weekStart}
+            mealCounts={mealCounts}
+            onClose={() => setShowCalendar(false)}
+            onSelectDate={goToDay}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {optionsDay && (
+          <DayOptionsModal
+            dayLabel={formatDayLabel(parseISODateLocal(optionsDay), language)}
+            onClose={() => setOptionsDay(null)}
+            onSendDay={() => sendEntries(entriesForDay(optionsDay), t("planning.noMealsThisDay"))}
+            onSendWeek={() => sendEntries(weekEntries, t("planning.noMealsThisWeek"))}
+          />
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {showAddModal && (

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMotionValue, useTransform, animate } from "motion/react";
 import type { RefObject, TouchEvent } from "react";
 import { SPRING_CLOSE } from "../constants/motion";
@@ -38,6 +38,13 @@ import { SPRING_CLOSE } from "../constants/motion";
 /*  (verrouillage d'axe à 8px, voir AXIS_LOCK_THRESHOLD_PX) — suffisamment tôt pour                           */
 /*  gagner de vitesse le seuil de "commit" du navigateur — plutôt que d'espérer          */
 /*  qu'un système de geste plus haut niveau y parvienne à notre place.               */
+/*                                                                                                     */
+/*  IPHONE : UN SEUL MOUVEMENT À LA FOIS. React pose ses écouteurs "touchmove" en mode passif : un       */
+/*  preventDefault() dans onTouchMove n'a donc AUCUN effet, et Safari ignore un changement de              */
+/*  `touch-action` en cours de geste. Le contenu faisait alors son propre rebond PENDANT que la feuille      */
+/*  descendait : le texte allait plus vite que la feuille. D'où l'écouteur natif non passif posé sur la       */
+/*  zone qui défile, et une décision unique, prise au TOUT PREMIER mouvement (après, Safari a déjà lancé son   */
+/*  défilement et ne le rend plus) : soit la feuille suit le doigt, soit le contenu défile, jamais les deux.    */
 const AXIS_LOCK_THRESHOLD_PX = 8;
 const DISMISS_DISTANCE_PX = 100;
 // L'ancien hook mesurait une vitesse en px/ms (0.6) ; Framer exprime la
@@ -47,6 +54,17 @@ const DISMISS_VELOCITY_PX_PER_S = 600;
 interface UseDismissibleSheetOptions {
   scrollRef?: RefObject<HTMLElement | null>;
   disabled?: boolean;
+}
+
+type GestureOwner = "undecided" | "sheet" | "content";
+
+// Une zone défilante imbriquée (liste, champ de texte long...) déjà descendue
+// garde la main : tirer vers le bas doit d'abord la faire remonter.
+function insideScrolledArea(target: EventTarget | null, limit: HTMLElement | null): boolean {
+  for (let el = target instanceof Element ? target : null; el && el !== limit; el = el.parentElement) {
+    if (el.scrollTop > 0) return true;
+  }
+  return false;
 }
 
 export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, disabled = false }: UseDismissibleSheetOptions = {}) {
@@ -70,7 +88,9 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
   // derrière).
   const contentOpacity = useTransform(y, [0, 300], [1, 0.4]);
 
+  const startXRef = useRef(0);
   const startYRef = useRef<number | null>(null);
+  const ownerRef = useRef<GestureOwner>("undecided");
   const draggingRef = useRef(false);
   // Deux derniers échantillons (position + horodatage) : sert à calculer une
   // vitesse INSTANTANÉE au relâchement (celle du tout dernier mouvement), pas
@@ -84,10 +104,45 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
   // s'en charge sans re-rendu.
   const [isDragging, setIsDragging] = useState(false);
 
-  const atScrollTop = () => {
+  const atScrollTop = useCallback(() => {
     const el = scrollRef && scrollRef.current;
     return !el || el.scrollTop <= 0;
-  };
+  }, [scrollRef]);
+
+  // Appelée par l'écouteur natif ET par celui de React : seul le premier
+  // mouvement du geste décide, les appels suivants relisent la réponse.
+  const decideOwner = useCallback((clientX: number, clientY: number, target: EventTarget | null): GestureOwner => {
+    if (ownerRef.current !== "undecided" || startYRef.current == null) return ownerRef.current;
+    const dx = clientX - startXRef.current;
+    const dy = clientY - startYRef.current;
+    if (dx === 0 && dy === 0) return "undecided";
+    const scroller = scrollRef?.current ?? null;
+    const pullsDown = dy > 0 && dy >= Math.abs(dx);
+    ownerRef.current = pullsDown && atScrollTop() && !insideScrolledArea(target, scroller) ? "sheet" : "content";
+    return ownerRef.current;
+  }, [atScrollTop, scrollRef]);
+
+  // Écouteur natif non passif (voir le commentaire de tête). Posé avant tout
+  // contact : Safari ignore un écouteur ajouté pendant le geste. Sans liste de
+  // dépendances car la zone peut n'apparaître qu'à un rendu suivant, mais
+  // reposé seulement si l'élément change (jamais en plein geste).
+  const blockNativeScroll = useCallback((event: globalThis.TouchEvent) => {
+    const t = event.touches[0];
+    if (!t || startYRef.current == null) return;
+    if (decideOwner(t.clientX, t.clientY, event.target) === "sheet" && event.cancelable) event.preventDefault();
+  }, [decideOwner]);
+  const listenedRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = scrollRef?.current ?? null;
+    if (el === listenedRef.current) return;
+    listenedRef.current?.removeEventListener("touchmove", blockNativeScroll);
+    el?.addEventListener("touchmove", blockNativeScroll, { passive: false });
+    listenedRef.current = el;
+  });
+  useEffect(() => () => {
+    listenedRef.current?.removeEventListener("touchmove", blockNativeScroll);
+    listenedRef.current = null;
+  }, [blockNativeScroll]);
 
   const recordSample = (clientY: number) => {
     prevSampleRef.current = lastSampleRef.current;
@@ -96,6 +151,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
 
   const reset = () => {
     startYRef.current = null;
+    ownerRef.current = "undecided";
     draggingRef.current = false;
     setIsDragging(false);
   };
@@ -104,7 +160,12 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
     if (disabled) return;
     const t = event.touches && event.touches[0];
     if (!t) return;
+    // Fenêtre ouverte PAR-DESSUS (portail) : React fait remonter ses touchers
+    // jusqu'ici, mais ce geste ne concerne pas cette feuille.
+    if (!event.currentTarget.contains(event.target as Node)) return;
+    startXRef.current = t.clientX;
     startYRef.current = t.clientY;
+    ownerRef.current = "undecided";
     draggingRef.current = false;
     prevSampleRef.current = { y: t.clientY, time: Date.now() };
     lastSampleRef.current = prevSampleRef.current;
@@ -115,6 +176,11 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
     const t = event.touches && event.touches[0];
     if (!t) return;
     const dy = t.clientY - startYRef.current;
+
+    if (decideOwner(t.clientX, t.clientY, event.target) !== "sheet") {
+      recordSample(t.clientY);
+      return;
+    }
 
     if (!draggingRef.current) {
       // Pas encore confirmé : sous le seuil, ou pas au sommet du scroll — on
@@ -150,7 +216,6 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
     // createPortal dans <body>, mais React fait remonter ses événements
     // synthétiques le long de l'arbre REACT (pas du DOM) à travers les
     // portails.
-    if (event.cancelable) event.preventDefault();
     event.stopPropagation();
     y.set(dy);
   };

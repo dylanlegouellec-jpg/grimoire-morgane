@@ -55,6 +55,10 @@ const PRESS_VISUAL_DELAY_MS = 100;
 // toujours sûr ici.
 const TOUCH_LISTENER_OPTS = { passive: true };
 
+// Seul le relâchement a besoin de preventDefault() (voir `end` plus bas) ; un
+// "touchend" non passif ne gêne pas le défilement, contrairement à "touchmove".
+const TOUCH_END_OPTS = { passive: false };
+
 export type PressState = "idle" | "pressing" | "fired";
 
 export default function useLongPress<T extends HTMLElement = HTMLElement>(onLongPress: () => void, pressDuration: number = 750) {
@@ -127,12 +131,20 @@ export default function useLongPress<T extends HTMLElement = HTMLElement>(onLong
     if (Math.abs(dx) > MOVE_CANCEL_THRESHOLD_PX || Math.abs(dy) > MOVE_CANCEL_THRESHOLD_PX) cancel();
   }, [cancel]);
 
+  // Doigt levé après un appui long : sans preventDefault(), le navigateur envoie
+  // un clic à ce qui se trouve MAINTENANT sous le doigt, souvent le fond de la
+  // fenêtre qui vient de s'ouvrir, et la refermait aussitôt.
+  const end = useCallback((e: TouchEvent) => {
+    if (fired.current && e.cancelable) e.preventDefault();
+    cancel();
+  }, [cancel]);
+
   useEffect(() => {
     const node = nodeRef.current;
     if (!node) return undefined;
     node.addEventListener("touchstart", start, TOUCH_LISTENER_OPTS);
     node.addEventListener("touchmove", move, TOUCH_LISTENER_OPTS);
-    node.addEventListener("touchend", cancel, TOUCH_LISTENER_OPTS);
+    node.addEventListener("touchend", end, TOUCH_END_OPTS);
     node.addEventListener("touchcancel", cancel, TOUCH_LISTENER_OPTS);
     // removeEventListener n'a besoin que de `capture` pour retrouver
     // l'écouteur à retirer (le navigateur ignore `passive` ici) — le type
@@ -142,10 +154,10 @@ export default function useLongPress<T extends HTMLElement = HTMLElement>(onLong
     return () => {
       node.removeEventListener("touchstart", start, removeOpts);
       node.removeEventListener("touchmove", move, removeOpts);
-      node.removeEventListener("touchend", cancel, removeOpts);
+      node.removeEventListener("touchend", end);
       node.removeEventListener("touchcancel", cancel, removeOpts);
     };
-  }, [start, move, cancel]);
+  }, [start, move, end, cancel]);
 
   // À utiliser sur onClick : ignore le clic qui suit un appui long déjà
   // déclenché (sinon l'action "courte" du bouton se déclenche aussi).
