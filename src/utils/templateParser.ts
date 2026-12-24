@@ -206,8 +206,8 @@ export function parseRecipeTemplate(raw: string): ParsedRecipe | null {
     isSectionHeaderLine(line) ? { isSection: true as const, title: stripSectionColon(line) } : line
   ));
 
-  const equipment = (sections.equipment || "").trim();
-  const notesText = (sections.notes || "").trim();
+  const equipment = (sections.equipment || "").split("\n").map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean).join(", ");
+  const notesText = (sections.notes || "").replace(/\n{3,}/g, "\n\n").trim();
   const notes = equipment ? `Matériel : ${equipment}${notesText ? `\n\n${notesText}` : ""}` : notesText || null;
 
   return {

@@ -5,6 +5,7 @@ import { Wand2 } from "lucide-react";
 import { FILTERS, TABS } from "../constants";
 import { nextId, copyText } from "../utils/helpers";
 import { useTranslation } from "../contexts/LanguageContext";
+import useDriveImport from "../hooks/useDriveImport";
 import useTabNavigation from "../hooks/useTabNavigation";
 import useFilterSwipe from "../hooks/useFilterSwipe";
 import useRecipePager from "../hooks/useRecipePager";
@@ -40,6 +41,7 @@ const JoinHouseholdConfirmModal = lazy(() => import("../components/common/JoinHo
 const DeleteConfirmModal = lazy(() => import("../components/common/DeleteConfirmModal"));
 const TextTemplateImportModal = lazy(() => import("../components/common/TextTemplateImportModal"));
 const RecipeLinkImportModal = lazy(() => import("../components/common/RecipeLinkImportModal"));
+const DriveImportModal = lazy(() => import("../components/common/DriveImportModal"));
 const SecretSettingsModal = lazy(() => import("../components/common/SecretSettingsModal"));
 const CookbookBuilderModal = lazy(() => import("../components/cookbook/CookbookBuilderModal"));
 const DiagnosticsPanelModal = lazy(() => import("../components/diagnostics/DiagnosticsPanelModal"));
@@ -203,6 +205,7 @@ export default function AppShell({
   const [deleteTarget, setDeleteTarget] = useState<Recipe | null>(null);
   const [showTemplateImport, setShowTemplateImport] = useState(false);
   const [showLinkImport, setShowLinkImport] = useState(false);
+  const driveImport = useDriveImport(householdId, showToast);
   const [showSecretSettings, setShowSecretSettings] = useState(false);
   const [showCookbookBuilder, setShowCookbookBuilder] = useState(false);
   const [showDiagnosticsPanel, setShowDiagnosticsPanel] = useState(false);
@@ -656,6 +659,21 @@ export default function AppShell({
         )}
       </AnimatePresence>
       <AnimatePresence>
+        {driveImport.open && householdId && (
+          <Suspense fallback={null}>
+            <DriveImportModal
+              householdId={householdId}
+              initial={driveImport.found}
+              onClose={driveImport.closeDriveImport}
+              onImport={(parsed) => {
+                const message = t(parsed.length > 1 ? "driveImport.addedMany" : "driveImport.addedOne", { count: parsed.length });
+                parsed.forEach((recipe) => importRecipe(recipe, message));
+              }}
+            />
+          </Suspense>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
         {showSecretSettings && (
         <Suspense fallback={null}>
           <SecretSettingsModal
@@ -665,6 +683,7 @@ export default function AppShell({
             onImportFile={handleImportFile}
             onImportTextRecipe={() => setShowTemplateImport(true)}
             onImportLink={() => setShowLinkImport(true)}
+            onImportDrive={driveImport.available ? driveImport.openDriveImport : undefined}
             pressDuration={pressDuration}
             onSetPressDuration={setPressDuration}
             recipeSort={recipeSort}
