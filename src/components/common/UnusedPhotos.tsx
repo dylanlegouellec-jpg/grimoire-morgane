@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import type { Recipe } from "../../hooks/useRecipes";
 import type { SaveRecipeFn } from "../../utils/nutritionBatch";
@@ -63,7 +64,7 @@ export default function UnusedPhotos({ recipes, onSaveRecipe, showToast }: Unuse
     setPhotos((prev) => (list || prev).filter((p) => p.path !== current.path));
     setSelected(null);
     setBusy(false);
-    showToast?.(t("trash.photoPutBack", { title: recipe.title }));
+    showToast?.(t("trash.photoPutBack", { title: translateRecipeText(recipe.title, language) }));
   };
 
   // Deux appuis, comme pour les recettes.
@@ -114,7 +115,7 @@ export default function UnusedPhotos({ recipes, onSaveRecipe, showToast }: Unuse
             {t("trash.photoPutBackLabel")}
             <select value="" disabled={busy} onChange={(e) => void putBack(e.target.value)}>
               <option value="" disabled>{t("trash.photoChooseRecipe")}</option>
-              {[...recipes].sort((a, b) => a.title.localeCompare(b.title, language)).map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+              {[...recipes].sort((a, b) => a.title.localeCompare(b.title, language)).map((r) => <option key={r.id} value={r.id}>{translateRecipeText(r.title, language)}</option>)}
             </select>
           </label>
           <button type="button" className={`trash-erase${confirming === "one" ? " is-confirming" : ""}`} disabled={busy} onClick={() => void erase("one")}>

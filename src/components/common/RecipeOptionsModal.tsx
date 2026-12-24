@@ -10,6 +10,7 @@ import { storagePathFromPublicUrl } from "../../utils/thumbnails";
 import type { CropRect } from "../../utils/photoCrop";
 import type { PhotoSourceErrorKind } from "../../utils/photoCropSource";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
@@ -52,7 +53,7 @@ function hasOwnPhoto(recipe: Pick<Recipe, "imageUrl" | "imageSource">): boolean 
   return recipe.imageSource === "photo" || storagePathFromPublicUrl(recipe.imageUrl) !== null;
 }
 export default function RecipeOptionsModal({ recipe, onClose, onUpdateRecipe, onRequestDelete, onEdit, householdId, showToast }: RecipeOptionsModalProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [generating, setGenerating] = useState(false);
   // Secondes avant que Pollinations accepte une nouvelle image (0 : pas d'attente).
@@ -190,7 +191,7 @@ export default function RecipeOptionsModal({ recipe, onClose, onUpdateRecipe, on
         {...sheet.panHandlers}
       >
         <CloseButton onClick={onClose} aria-label={t("common.close")} />
-        <h2 className="dropcap-title">{recipe.title}</h2>
+        <h2 className="dropcap-title">{translateRecipeText(recipe.title, language)}</h2>
         <Flourish />
 
         <div className="recipe-options-list">

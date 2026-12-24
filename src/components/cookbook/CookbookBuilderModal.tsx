@@ -142,7 +142,7 @@ interface CookbookBuilderModalProps {
 /* ------------------------------------------------------------------ */
 export default function CookbookBuilderModal({ recipes, onClose, showToast }: CookbookBuilderModalProps) {
   const { t, language } = useTranslation();
-  const [config, setConfig] = useState<CookbookBuilderConfig>(DEFAULT_COOKBOOK_CONFIG);
+  const [config, setConfig] = useState<CookbookBuilderConfig>(() => ({ ...DEFAULT_COOKBOOK_CONFIG, coverSubtitle: t("cookbook.coverSubtitlePlaceholder") }));
   const [showPreview, setShowPreview] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pageStarts, setPageStarts] = useState<Record<string, number>>({});

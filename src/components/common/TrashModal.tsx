@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import type { Recipe } from "../../hooks/useRecipes";
 import type { SaveRecipeFn } from "../../utils/nutritionBatch";
@@ -99,7 +100,7 @@ export default function TrashModal({ householdId, recipes, onSaveRecipe, onResto
       {!failed && entries && entries.length > 0 && (
         <ul className="trash-list">
           {entries.map((entry) => {
-            const title = String(entry.recipe.title || "");
+            const title = translateRecipeText(String(entry.recipe.title || ""), language);
             const image = entry.recipe.image_url as string | null;
             return (
               <li key={entry.id} className="trash-item">

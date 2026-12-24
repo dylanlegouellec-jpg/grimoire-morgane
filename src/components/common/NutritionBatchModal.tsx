@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Clock, Loader2, MinusCircle, Sparkles, Square, WifiOff, X } from "lucide-react";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { estimateNutritionOnline } from "../../utils/nutritionClient";
 import {
@@ -38,7 +39,7 @@ function isOffline(connectionStatus: string): boolean {
 /*  deux recettes (celles déjà estimées restent enregistrées).                  */
 /* ------------------------------------------------------------------ */
 export default function NutritionBatchModal({ recipes, onSaveRecipe, connectionStatus, onClose }: NutritionBatchModalProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [phase, setPhase] = useState<Phase>("idle");
   const [items, setItems] = useState<NutritionBatchItem[]>([]);
   const [summary, setSummary] = useState<NutritionBatchSummary | null>(null);
@@ -128,7 +129,7 @@ export default function NutritionBatchModal({ recipes, onSaveRecipe, connectionS
               <ul className="ios-group nutri-batch-list">
                 {candidates.map((r) => (
                   <li key={r.id} className="nutri-batch-row">
-                    <span className="nutri-batch-title">{r.title}</span>
+                    <span className="nutri-batch-title">{translateRecipeText(r.title, language)}</span>
                   </li>
                 ))}
               </ul>
@@ -187,7 +188,7 @@ export default function NutritionBatchModal({ recipes, onSaveRecipe, connectionS
                 ref={i === runningIndex ? runningRowRef : undefined}
                 className={`nutri-batch-row nutri-batch-${item.status}`}
               >
-                <span className="nutri-batch-title">{item.title}</span>
+                <span className="nutri-batch-title">{translateRecipeText(item.title, language)}</span>
                 <span className="nutri-batch-status">
                   {statusIcon(item)}
                   <span>{statusLabel(item)}</span>
