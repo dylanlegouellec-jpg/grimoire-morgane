@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useMotionValue, useTransform, animate } from "motion/react";
+import { useMotionValue, useTransform, useIsPresent, animate } from "motion/react";
 import type { RefObject, TouchEvent } from "react";
-import { SPRING_CLOSE } from "../constants/motion";
+import { SPRING_CLOSE, pulledSheetExit } from "../constants/motion";
 
 /* ------------------------------------------------------------------ */
 /*  "TIRER POUR FERMER" — version Framer Motion de useSwipeToDismiss.js */
@@ -59,10 +59,12 @@ interface UseDismissibleSheetOptions {
 type GestureOwner = "undecided" | "sheet" | "content";
 
 // Une zone défilante imbriquée (liste, champ de texte long...) déjà descendue
-// garde la main : tirer vers le bas doit d'abord la faire remonter.
-function insideScrolledArea(target: EventTarget | null, limit: HTMLElement | null): boolean {
+// garde la main : tirer vers le bas doit d'abord la faire remonter. De même une
+// poignée (touch-action: none) gère elle-même son geste : la ligne d'ingrédient
+// suivait le doigt PENDANT que la feuille descendait, donc deux fois trop vite.
+function hasOwnGesture(target: EventTarget | null, limit: HTMLElement | null): boolean {
   for (let el = target instanceof Element ? target : null; el && el !== limit; el = el.parentElement) {
-    if (el.scrollTop > 0) return true;
+    if (el.scrollTop > 0 || getComputedStyle(el).touchAction === "none") return true;
   }
   return false;
 }
@@ -103,6 +105,19 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
   // voir le commentaire de tête) — jamais à chaque pixel, `y` (MotionValue)
   // s'en charge sans re-rendu.
   const [isDragging, setIsDragging] = useState(false);
+  // Fermée en tirant : sortie tout droit vers le bas (pulledSheetExit). Si la
+  // feuille est finalement restée (modifications non enregistrées à confirmer),
+  // elle revient en place ; le court délai laisse le parent la retirer.
+  const [pulledAway, setPulledAway] = useState(false);
+  const isPresent = useIsPresent();
+  useEffect(() => {
+    if (!pulledAway || !isPresent) return undefined;
+    const timer = setTimeout(() => {
+      setPulledAway(false);
+      animate(y, 0, SPRING_CLOSE);
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [pulledAway, isPresent, y]);
 
   const atScrollTop = useCallback(() => {
     const el = scrollRef && scrollRef.current;
@@ -118,7 +133,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
     if (dx === 0 && dy === 0) return "undecided";
     const scroller = scrollRef?.current ?? null;
     const pullsDown = dy > 0 && dy >= Math.abs(dx);
-    ownerRef.current = pullsDown && atScrollTop() && !insideScrolledArea(target, scroller) ? "sheet" : "content";
+    ownerRef.current = pullsDown && atScrollTop() && !hasOwnGesture(target, scroller) ? "sheet" : "content";
     return ownerRef.current;
   }, [atScrollTop, scrollRef]);
 
@@ -238,11 +253,10 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
       // pourrait vouloir appliquer à ce relâchement précis (même l'ancien
       // hook 100% maison le faisait ici).
       if (event && event.cancelable) event.preventDefault();
-      // Pas d'animation manuelle "vers l'écran suivant" ici : `onDismiss`
-      // retire ce composant de son parent, et son propre `exit` (variants
-      // Framer posées par l'appelant, voir MODAL_SHEET_MOTION) prend le
-      // relais — en repartant de LA VALEUR ACTUELLE de `y` (déjà avancée par
-      // le tirage), pas de zéro, puisque c'est le même MotionValue.
+      // Pas d'animation manuelle ici : `onDismiss` retire ce composant de son
+      // parent, et son `exit` (pulledSheetExit) prend le relais en repartant de
+      // LA VALEUR ACTUELLE de `y`, puisque c'est la même MotionValue.
+      setPulledAway(true);
       onDismiss();
     } else {
       animate(y, 0, SPRING_CLOSE);
@@ -260,6 +274,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
       onTouchEnd: handleTouchEnd,
       onTouchCancel: handleTouchEnd,
       style: { y, touchAction: isDragging ? "none" : undefined },
+      ...(pulledAway ? { exit: pulledSheetExit() } : {}),
     },
     // Optionnel — à étaler sur un <motion.div> ENVELOPPANT le contenu
     // (jamais la feuille elle-même) si cette modale doit estomper son
