@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent, createEvent } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, createEvent, waitFor } from "@testing-library/react";
 import useDismissibleSheet from "../useDismissibleSheet";
 
 /* Tirer une fenêtre vers le bas : soit la feuille suit le doigt, soit son
@@ -70,6 +70,27 @@ describe("useDismissibleSheet", () => {
     start();
     expect(move(120, 105)).toBe(false);
     expect(sheetY()).toBe(0);
+  });
+
+  it("poignée d'une ligne (touch-action: none) : la feuille ne descend pas avec elle", () => {
+    const { start, move } = setup();
+    const real = window.getComputedStyle.bind(window);
+    const spy = vi.spyOn(window, "getComputedStyle").mockImplementation((el) =>
+      (el === screen.getByTestId("text") ? { touchAction: "none" } : real(el)) as CSSStyleDeclaration);
+    start();
+    expect(move(100, 200)).toBe(false);
+    expect(sheetY()).toBe(0);
+    spy.mockRestore();
+  });
+
+  it("feuille gardée ouverte après le tirage (confirmation demandée) : elle revient en place", async () => {
+    const { onClose, start, move, end } = setup();
+    start();
+    move(100, 300);
+    end();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(sheetY()).toBe(200);
+    await waitFor(() => expect(sheetY()).toBeLessThan(5), { timeout: 3000 });
   });
 
   it("liste intérieure déjà descendue : elle garde la main", () => {

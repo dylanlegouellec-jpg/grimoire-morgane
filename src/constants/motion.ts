@@ -97,6 +97,16 @@ interface SheetMotion {
   transition: { type: "spring"; stiffness: number; damping: number };
 }
 
+// Sortie d'une feuille TIRÉE vers le bas : elle continue tout droit hors de
+// l'écran, sans rétrécir (la sortie ordinaire, vers y: 30, la faisait remonter
+// et resserrait son contenu pendant le fondu). Voir useDismissibleSheet.ts.
+export const pulledSheetExit = () => ({
+  y: window.innerHeight,
+  opacity: 1,
+  scale: 1,
+  transition: { duration: 0.24, ease: "easeOut" as const },
+});
+
 // La feuille elle-même : glisse depuis le bas avec un très léger effet de
 // "pop" (scale 0.98 -> 1), ressort à l'entrée ET à la sortie. `y` reste une
 // clé "libre" ici : useDismissibleSheet.ts pilote la MÊME propriété via sa
