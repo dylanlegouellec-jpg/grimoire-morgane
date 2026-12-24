@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, useEffect } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 import { Clock, Heart, Users, Utensils } from "lucide-react";
 import { NUTRI_COLORS, estimateNutriscoreLocal } from "../../utils/nutriscore";
@@ -15,6 +15,9 @@ import type { Recipe } from "../../hooks/useRecipes";
 import type { NutriscoreGrade } from "../../utils/nutriscoreClient";
 import { useSealedPulse } from "./form/createAnimations";
 import { CARD_ENTER_DURATION_S, CARD_EXIT_DURATION_S, EASE_IN, EASE_OUT, SPRING_SHEET } from "../../constants/motion";
+
+// Aucun déplacement animé de la photo (voir `closing` plus bas).
+const NO_MORPH = { type: false } as const;
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -123,6 +126,18 @@ function RecipeCard({
   const prevGenerationRef = useRef(filterGeneration);
   const [scope, animate] = useAnimate();
 
+  // La photo ne se déplace que pour revenir de SA fiche. Partout ailleurs (retour
+  // sur l'onglet Recettes surtout), Framer comparait à une position mesurée quand
+  // la recherche et les filtres étaient absents : toutes les photos partaient
+  // 105 px trop haut et redescendaient dans leur carte.
+  const [closing, setClosing] = useState(false);
+  if (isOpenRecipe && !closing) setClosing(true);
+  useEffect(() => {
+    if (isOpenRecipe || !closing) return undefined;
+    const timer = setTimeout(() => setClosing(false), 900);
+    return () => clearTimeout(timer);
+  }, [isOpenRecipe, closing]);
+
   // Fondu de SORTIE, déclenché par RecipesView quand le filtre change : la
   // carte (déjà visible) se fond vers le transparent AVANT que la grille ne
   // bascule — l'entrée ci-dessous repart ensuite de opacity 0, sans à-coup.
@@ -218,7 +233,7 @@ function RecipeCard({
             // sans qu'aucune fiche ne s'ouvre — et avec "Réduire les
             // animations" système (prefers-reduced-motion).
             layoutId={!isOpenRecipe && !suppressMorph && !prefersReducedMotion ? `recipe-photo-${recipe.id}` : undefined}
-            transition={SPRING_SHEET}
+            transition={closing ? SPRING_SHEET : NO_MORPH}
           >
             <DishArt recipe={recipe} size="thumb" />
             <button

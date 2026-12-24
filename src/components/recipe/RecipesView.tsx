@@ -168,15 +168,7 @@ export default function RecipesView({
     const timer = setTimeout(() => setJustApplied(false), 60);
     return () => clearTimeout(timer);
   }, [justApplied]);
-  // Même précaution au retour sur l'onglet (<Activity> rejoue cet effet) : la
-  // photo de chaque carte repartait de son ancienne position et glissait,
-  // rognée, jusqu'à sa place.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), 60);
-    return () => { clearTimeout(timer); setSettled(false); };
-  }, []);
-  const suppressMorph = exiting || justApplied || !settled;
+  const suppressMorph = exiting || justApplied;
 
   // Remonte en haut de page à la bascule de la grille (pas à la recherche
   // texte, ni au tout premier montage) — au moment où les cartes sont déjà

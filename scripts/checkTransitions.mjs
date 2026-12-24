@@ -63,6 +63,7 @@ try {
     window.__shifts = [];
     window.__xs = [];
     window.__pills = [];
+    window.__photos = [];
     new PerformanceObserver((list) => list.getEntries().forEach((e) => window.__shifts.push({ t: e.startTime, v: e.value }))).observe({ type: "layout-shift" });
     const tick = () => {
       const el = document.querySelector(".tab-transition");
@@ -72,6 +73,11 @@ try {
         const btn = pill.closest(".filter-pill") || pill.parentElement.querySelector(".segmented-btn.active");
         const a = pill.getBoundingClientRect(), b = btn.getBoundingClientRect();
         if (b.height) window.__pills.push(Math.max(Math.abs(a.top - b.top), Math.abs(a.left - b.left)));
+      }
+      // Photos : toujours dans leur carte (elles redescendaient de 105 px au retour sur Recettes).
+      for (const card of [...document.querySelectorAll(".recipe-card")].slice(0, 6)) {
+        const a = card.getBoundingClientRect(), b = card.querySelector(".illus-wrap").getBoundingClientRect();
+        if (a.height) window.__photos.push(Math.abs(a.top - b.top));
       }
       requestAnimationFrame(tick);
     };
@@ -85,7 +91,7 @@ try {
 
   async function measure(name) {
     const baseX = await page.evaluate(() => document.querySelector(".tab-transition")?.getBoundingClientRect().left ?? 0);
-    await page.evaluate(() => { window.__shifts.length = 0; window.__xs.length = 0; window.__pills.length = 0; });
+    await page.evaluate(() => { window.__shifts.length = 0; window.__xs.length = 0; window.__pills.length = 0; window.__photos.length = 0; });
     await page.waitForTimeout(150);
     await clickNav(name);
     await page.waitForTimeout(1100);
@@ -97,12 +103,14 @@ try {
         totalShift: window.__shifts.filter((s) => s.t >= click).reduce((n, s) => n + s.v, 0),
         sideways: Math.max(0, ...window.__xs.filter(([t, x]) => t >= click && x != null).map(([, x]) => Math.abs(x - x0))),
         pill: Math.max(0, ...window.__pills),
+        photo: Math.max(0, ...window.__photos),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         stuckExit: !!document.querySelector(".tab-transition.tab-exit"),
       };
     }, baseX);
     check(r.earlyShift === 0, `→ ${name} : aucun saut de mise en page pendant la sortie (${r.earlyShift.toFixed(4)})`);
     check(r.sideways < 0.5, `→ ${name} : aucun glissement latéral, sortie et entrée (${r.sideways.toFixed(1)} px)`);
+    check(r.photo < 2.5, `→ ${name} : les photos restent dans leur carte (${r.photo.toFixed(1)} px)`);
     check(r.pill < 1.5, `→ ${name} : les pastilles restent en place (${r.pill.toFixed(1)} px)`);
     check(r.totalShift <= MAX_TOTAL_SHIFT, `→ ${name} : décalage de mise en page total ≤ ${MAX_TOTAL_SHIFT} (${r.totalShift.toFixed(3)})`);
     check(r.overflow <= 0, `→ ${name} : la page ne déborde pas en largeur (${r.overflow} px)`);
