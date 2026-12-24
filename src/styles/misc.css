@@ -93,3 +93,16 @@
   color: var(--chrome); background: var(--gold-light); border: none; border-radius: 999px;
   padding: 8px 14px; min-height: 32px; cursor: pointer;
 }
+
+/* --- Import depuis le dossier Google Drive (DriveImportModal.tsx) --- */
+.drive-list { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.drive-item { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; }
+.drive-item label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.drive-item input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--gold); }
+.drive-item label strong, .drive-item label small { display: block; }
+.drive-item label small { color: var(--ink-soft); font-size: 0.85rem; }
+.drive-missing { margin: 6px 0 0 32px; font-size: 0.85rem; color: var(--gold-text); }
+.drive-item details { margin: 8px 0 0 32px; font-size: 0.92rem; }
+.drive-item summary { cursor: pointer; padding: 4px 0; color: var(--ink-soft); }
+.drive-item details ul, .drive-item details ol { margin: 6px 0; padding-left: 18px; }
+.drive-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 14px; }

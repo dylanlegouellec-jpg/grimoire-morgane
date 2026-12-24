@@ -154,7 +154,7 @@ export async function pingSupabase(): Promise<boolean> {
 // ne résout à aucun utilisateur et se ferait systématiquement refuser
 // par RLS. Sans session (déconnecté), on retombe sur la clé anonyme :
 // la requête part quand même, mais RLS la bloquera — c'est voulu.
-async function getAuthToken(): Promise<string> {
+export async function getAuthToken(): Promise<string> {
   const client = getSupabaseClient();
   if (!client) return SUPABASE_ANON_KEY;
   const { data } = await client.auth.getSession();

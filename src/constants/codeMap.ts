@@ -285,6 +285,8 @@ export const CODE_DOCS: Record<string, string> = {
     "L'état des listes de courses (du foyer ou personnelles), leurs articles, quantités et rayons, et la génération d'une liste à partir de recettes avec fusion intelligente des articles.",
   "src/hooks/useSupabaseAuth.ts":
     "Suit la session de connexion en direct (connexion, déconnexion, renouvellement du jeton) et gère les foyers : liste, création, changement de foyer, demandes d'adhésion.",
+  "src/hooks/useDriveImport.ts":
+    "Regarde une fois par ouverture s'il y a de nouvelles recettes dans le dossier Google Drive du foyer, et le signale.",
   "src/hooks/useToast.ts":
     "Affiche un petit message temporaire en bas de l'écran (« Recette ajoutée »…).",
 
@@ -362,6 +364,11 @@ export const CODE_DOCS: Record<string, string> = {
     "Miniatures des photos de recettes : dérive le chemin et l'URL publique de la miniature (~480 px) d'une photo du bucket recipe-images, et retient pour la session les miniatures manquantes et les rattrapages déjà tentés.",
   "src/utils/recipePhrases.ts": "Lit les traductions anglaises des recettes du foyer (base, puis copie sur l'appareil).",
   "supabase/migrations/20261224100000_recipe_translations.sql": "Table des traductions anglaises des recettes, lisible par le foyer seulement.",
+  "src/utils/driveImport.ts":
+    "Transforme les fiches du dossier Google Drive en recettes et dialogue avec api/drive-recipes.ts.",
+  "src/utils/driveTitles.ts":
+    "Compare un titre de fichier Drive à ceux du grimoire, pour ne pas proposer une recette en double.",
+  "supabase/migrations/20261224110000_drive_import.sql": "Le dossier Drive relié à chaque foyer et les fichiers déjà traités.",
   "src/utils/unusedPhotos.ts":
     "Récupère et efface les photos qui ne servent plus à aucune recette.",
   "src/utils/nutritionBatch.ts":
@@ -568,6 +575,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Affiche l'icône d'une catégorie en emoji ou en version vectorielle, selon le réglage « style des icônes ».",
   "src/components/common/DataBackupModal.tsx":
     "La sous-vue « Sauvegarde & importation » des Réglages : exporter ou importer le grimoire, importer une fiche texte ou un lien.",
+  "src/components/common/DriveImportModal.tsx":
+    "Les nouvelles recettes trouvées dans le dossier Google Drive : relire, cocher, ajouter ou ignorer.",
   "src/components/common/TrashModal.tsx":
     "La sous-vue « Corbeille » des Réglages : les recettes supprimées, à récupérer ou à effacer pour toujours.",
   "src/components/common/UnusedPhotos.tsx":
@@ -676,6 +685,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Le point d'entrée du dossier : il ré-exporte les composants d'illustration.",
 
   /* --- Serveur, base de données, outils ------------------------------------- */
+  "api/drive-recipes.ts":
+    "Fonction serveur : lit le dossier Google Drive partagé avec l'app (lecture seule) et renvoie les fiches pas encore dans le grimoire. La clé Google reste côté serveur.",
   "api/keep-alive.ts":
     "Appelée chaque jour par Vercel (vercel.json, crons) : une petite lecture dans la base Supabase pour qu'elle ne soit jamais mise en pause après 7 jours sans activité (plan gratuit), même si personne n'ouvre l'app.",
   "api/extract-recipe-from-link.ts":

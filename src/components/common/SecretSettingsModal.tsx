@@ -55,6 +55,7 @@ interface SecretSettingsModalProps {
   onImportFile: (e: ChangeEvent<HTMLInputElement>) => void;
   onImportTextRecipe: () => void;
   onImportLink: () => void;
+  onImportDrive?: () => void;
   pressDuration: number;
   onSetPressDuration: (value: number) => void;
   theme: string;
@@ -125,6 +126,7 @@ export default function SecretSettingsModal({
   onImportFile,
   onImportTextRecipe,
   onImportLink,
+  onImportDrive,
   pressDuration,
   onSetPressDuration,
   theme,
@@ -285,6 +287,7 @@ export default function SecretSettingsModal({
           onImportFile={(e) => { onImportFile(e); closeAll(); }}
           onImportTextRecipe={() => { onImportTextRecipe(); closeAll(); }}
           onImportLink={() => { onImportLink(); closeAll(); }}
+          onImportDrive={onImportDrive && (() => { onImportDrive(); closeAll(); })}
         />
       )}
       {view === "nutrition" && (
