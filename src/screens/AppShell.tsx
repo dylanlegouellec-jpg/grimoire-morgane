@@ -6,7 +6,6 @@ import { FILTERS, TABS } from "../constants";
 import { nextId, copyText } from "../utils/helpers";
 import { useTranslation } from "../contexts/LanguageContext";
 import useTabNavigation from "../hooks/useTabNavigation";
-import useEdgeBounce from "../hooks/useEdgeBounce";
 import useFilterSwipe from "../hooks/useFilterSwipe";
 import useRecipePager from "../hooks/useRecipePager";
 
@@ -333,8 +332,6 @@ export default function AppShell({
   // Balayage horizontal sur la grille : passe au filtre voisin (voir
   // hooks/useFilterSwipe.ts).
   useFilterSwipe(appContentRef, tab, filterIndex, setFilter);
-  // Rebond en haut et en bas de la page (voir hooks/useEdgeBounce.ts).
-  useEdgeBounce(appContentRef);
 
   // « Vue livre » de la fiche : pages = grille affichée (voir hooks/useRecipePager.ts).
   const recipePager = useRecipePager({ recipes, openRecipe, enabled: shownTab === "recettes", filter, favoritesOnly, search, sort: recipeSort });

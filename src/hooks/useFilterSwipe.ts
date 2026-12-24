@@ -1,12 +1,27 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { FILTERS } from "../constants";
-import { nudgeX } from "./useEdgeBounce";
 
 /* ------------------------------------------------------------------ */
 /*  Balayage horizontal sur l'onglet Recettes : passe au filtre voisin    */
 /*  (Tout / Salé / Sucré). Sorti d'AppShell.tsx tel quel.                  */
 /* ------------------------------------------------------------------ */
+
+// Premier ou dernier filtre atteint : petit rebond de côté. Animation confiée
+// au navigateur (pas de calcul image par image) et limitée aux cartes à
+// l'écran : déplacer toute la page d'un bloc saccadait sur iPhone.
+function nudgeCards(root: HTMLElement, dir: 1 | -1): void {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll<HTMLElement>(".recipe-card").forEach((card) => {
+    const { top, bottom } = card.getBoundingClientRect();
+    if (bottom <= 0 || top >= window.innerHeight || bottom === top) return;
+    card.animate?.(
+      [{ translate: "0px", easing: "ease-out" }, { translate: `${dir * 16}px`, offset: 0.35, easing: "cubic-bezier(0.3, 0, 0.2, 1)" }, { translate: "0px" }],
+      { duration: 380 }
+    );
+  });
+}
+
 export default function useFilterSwipe(
   appContentRef: RefObject<HTMLElement | null>,
   tab: string,
@@ -77,7 +92,7 @@ export default function useFilterSwipe(
       const next = dx < 0
         ? Math.min(filterIndexRef.current + 1, FILTERS.length - 1)
         : Math.max(filterIndexRef.current - 1, 0);
-      if (next === filterIndexRef.current) nudgeX(node, dx < 0 ? -1 : 1); // premier/dernier filtre : petit rebond
+      if (next === filterIndexRef.current) nudgeCards(node, dx < 0 ? -1 : 1); // premier/dernier filtre : petit rebond
       else setFilter(FILTERS[next].key);
     };
     const opts = { passive: true };

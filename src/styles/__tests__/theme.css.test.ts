@@ -4,10 +4,10 @@ import { resolve } from "node:path";
 const THEME_CSS = readFileSync(resolve(__dirname, "../theme.css"), "utf8");
 
 describe("page (CSS)", () => {
-  it("désactive l'effet élastique de la page, qui laissait un grand vide au-dessus de l'en-tête sur iPhone", () => {
-    const start = THEME_CSS.indexOf("html, body {");
-    expect(start).toBeGreaterThan(-1);
-    const rule = THEME_CSS.slice(start, THEME_CSS.indexOf("}", start));
-    expect(rule).toContain("overscroll-behavior-y: none");
+  it("laisse iOS faire son rebond natif, après la règle générale qui le coupe", () => {
+    const off = THEME_CSS.indexOf("html { overscroll-behavior-y: none; }");
+    const ios = THEME_CSS.indexOf("@supports (-webkit-touch-callout: none) { html { overscroll-behavior-y: auto; } }");
+    expect(off).toBeGreaterThan(-1);
+    expect(ios).toBeGreaterThan(off);
   });
 });

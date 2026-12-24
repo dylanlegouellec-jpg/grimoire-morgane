@@ -255,10 +255,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Empêche l'écran de s'éteindre pendant le mode cuisine, et redemande le verrou quand on revient sur l'app. Sans effet si le navigateur ne sait pas le faire.",
   "src/hooks/useTabNavigation.ts":
     "La navigation entre les onglets de l'écran principal : onglet demandé et onglet affiché (le contenu sort en fondu avant que le nouveau n'entre), sens du glissement, retour en haut de page, préchargement des onglets.",
-  "src/hooks/useEdgeBounce.ts":
-    "L'effet de rebond : la page suit un peu le doigt puis revient quand on arrive tout en haut ou tout en bas, et un petit à-coup de côté au premier ou au dernier filtre.",
   "src/hooks/useFilterSwipe.ts":
-    "Le balayage horizontal sur l'onglet Recettes, qui passe au filtre voisin (Tout, Salé, Sucré) sans se déclencher pendant un simple défilement.",
+    "Le balayage horizontal sur l'onglet Recettes, qui passe au filtre voisin (Tout, Salé, Sucré) sans se déclencher pendant un simple défilement. Au premier ou au dernier filtre, les cartes font un petit rebond de côté.",
   "src/hooks/useLastSync.ts":
     "Donne l'instant de la dernière synchro réussie avec Supabase et se met à jour tout seul à chaque nouvel échange réussi.",
   "src/hooks/useAppDiagnostics.ts":
