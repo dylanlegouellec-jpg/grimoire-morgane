@@ -545,8 +545,14 @@ export const CODE_DOCS: Record<string, string> = {
     "La fenêtre « Déplacer… » d'un plat du plan : on choisit un autre jour dans le calendrier et un autre moment du repas.",
   "src/components/planning/planningMove.ts":
     "Les règles pour déplacer un plat vers un autre jour ou un autre moment, par glisser-déposer ou par le menu « Déplacer… ».",
+  "src/components/planning/PlanningCalendarModal.tsx":
+    "Le calendrier du plan, ouvert en maintenant le titre : jours déjà remplis marqués, toucher un jour affiche sa semaine.",
+  "src/components/planning/DayOptionsModal.tsx":
+    "Le menu d'un jour du plan, ouvert en le maintenant : envoyer ce jour ou toute la semaine dans les courses.",
+  "src/components/planning/LongPressButton.tsx":
+    "Bouton à deux gestes du plan : un appui simple et un appui long.",
   "src/components/planning/PlanningView.tsx":
-    "L'onglet Plan : une semaine à la fois, un bloc par jour, chaque repas relié à une recette. Bascule entre le plan du foyer et le plan personnel, bouton « + » et envoi vers les courses.",
+    "L'onglet Plan : une semaine à la fois, un bloc par jour, chaque repas relié à une recette. Bascule entre le plan du foyer et le plan personnel, bouton « + », retour à la semaine actuelle en touchant le titre.",
 
   /* --- Composants : courses -------------------------------------------- */
   "src/components/shopping/RecipePickerModal.tsx":

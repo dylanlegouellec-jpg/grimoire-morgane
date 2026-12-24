@@ -155,7 +155,14 @@
 }
 .planning-meal-drag-handle:active { cursor: grabbing; background: var(--surface); }
 .planning-meal-flat-item { display: flex; }
-.planning-send-wrap { margin: 8px 0 100px; display: flex; justify-content: center; }
+/* Place pour le bouton « + » et la barre du bas, sous le dernier jour. */
+.planning-days { margin-bottom: 100px; }
+/* Titre et en-têtes de jour : appui simple ou long (LongPressButton.tsx). */
+.long-press-btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.planning-title-btn {
+  background: none; border: none; margin: 0; padding: 6px 12px; cursor: pointer;
+  font: inherit; color: inherit; letter-spacing: inherit;
+}
 
 /* Bannière fixe de validation du mode réorganisation (voir PlanningView.jsx,
    "reorderMode") — même ancrage bas que .toast (misc.css, bottom: 112px)
@@ -220,6 +227,24 @@
 .calendar-picker-day.outside { color: var(--ink-soft); opacity: 0.4; }
 .calendar-picker-day.today { border: 1px solid var(--gold); }
 .calendar-picker-day.selected { background: var(--chrome); color: var(--gold-light); font-weight: 600; }
+.calendar-picker-day { position: relative; }
+/* Jours déjà remplis dans le plan : fond doré léger et point (PlanningCalendarModal.tsx). */
+.calendar-picker-day.filled { background: rgba(179,135,42,0.22); font-weight: 600; }
+.calendar-picker-day.filled::after {
+  content: ""; position: absolute; bottom: 14%; left: 50%; width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 50%; background: var(--gold);
+}
+/* Semaine affichée : une bande derrière ses sept jours. */
+.calendar-picker-day.in-week::before {
+  content: ""; position: absolute; inset: 0 -2px; z-index: -1; background: var(--surface-strong);
+}
+/* Le cercle du jour actuel est une bordure : la bande la compense. */
+.calendar-picker-day.in-week.today::before { inset: -1px -3px; }
+.calendar-picker-day.in-week:nth-child(7n+1)::before { left: 0; border-radius: 999px 0 0 999px; }
+.calendar-picker-day.in-week:nth-child(7n)::before { right: 0; border-radius: 0 999px 999px 0; }
+.calendar-picker-grid { isolation: isolate; }
+.calendar-legend { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 0; color: var(--ink-soft); font-family: 'EB Garamond', serif; font-size: 0.85rem; }
+.calendar-legend-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
 .calendar-picker-day:active { background: var(--surface-strong); }
 .calendar-picker-day.selected:active { background: var(--chrome); }
 
