@@ -455,7 +455,7 @@ export const CODE_DOCS: Record<string, string> = {
   "src/styles/settingsIos.css":
     "Les styles des Réglages façon iOS : listes groupées et contrôle segmenté.",
   "src/styles/shell.css":
-    "Les styles de la coque : en-tête, recherche, filtres, zone de contenu, fondu et glissement entre onglets, et arrivée de l'app au lancement.",
+    "Les styles de la coque : en-tête, recherche, filtres, zone de contenu, fondu entre onglets, et arrivée de l'app au lancement.",
   "src/styles/shopping.css":
     "Les styles de l'onglet Courses : listes, rayons, lignes d'articles, sélecteur de recettes.",
   "src/styles/theme.css":

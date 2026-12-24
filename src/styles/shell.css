@@ -239,28 +239,13 @@
    block, donc plus aucun saut. */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* --- Glissement entre onglets (Recettes/Plan/Mon Frigo/Courses) ----------
-   Enveloppe .view (voir AppShell.jsx, où chaque onglet remonte entièrement
-   à chaque changement via key={tab} sur ErrorBoundary — cette animation
-   d'entrée n'a donc besoin de jouer qu'une fois par montage, jamais de
-   transition d'état à gérer). Anime "left" plutôt que "transform", pour
-   EXACTEMENT la même raison que le commentaire ci-dessus sur .view : cette
-   enveloppe est un ancêtre de plus au-dessus de .fab/.planning-reorder-banner
-   (tous deux position: fixed), donc tout aussi concernée par le piège du
-   "containing block" si elle utilisait "transform". "left" (avec
-   "position: relative" ci-dessous, sans effet sur la mise en page tant
-   qu'aucun décalage n'est appliqué) ne crée jamais ce piège : seuls
-   transform/filter/perspective le font. Sens ("forward"/"backward") posé
-   par AppShell.jsx selon qu'on avance ou recule dans l'ordre des onglets. */
+/* --- Passage d'un onglet à l'autre --------------------------------------
+   FONDU SEUL, sans aucun déplacement (barres et contenu ensemble) : le
+   glissement latéral de 18 px donnait l'impression que la page bougeait toute
+   seule. Opacité seulement, jamais de transform : l'onglet contient des
+   éléments fixes (.planning-reorder-banner) qui s'ancreraient à ce calque. */
 .tab-transition {
-  /* --tab-slide : décalage de départ de l'entrée (+18px vers l'avant, -18px
-     vers l'arrière), posé en style en ligne par AppShell.tsx. Une VARIABLE
-     plutôt que deux classes "avant"/"arrière" qui changeaient le NOM de
-     l'animation : changer le nom d'une animation la RELANCE, et le contenu
-     encore affiché repartait de l'opacité 0 au moment précis où il devait
-     se fondre (retour vers un onglet plus à gauche : disparition d'un coup au
-     lieu d'un fondu). Changer la valeur d'une variable ne relance rien. */
-  position: relative; animation: tabSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative; animation: tabFade 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   /* Sert à revenir en douceur si une sortie (.tab-exit ci-dessous) est
      annulée en cours de route : sans lui, retirer la classe ferait sauter le
      contenu d'un coup à pleine opacité. */
@@ -283,15 +268,9 @@
   animation-duration: 0s; opacity: 0; pointer-events: none;
   transition: opacity 0.16s cubic-bezier(0.4, 0, 1, 1);
 }
-/* Recherche et filtres (.tab-bars, AppShell.tsx) : même fondu que le contenu,
-   mais AUCUN glissement à l'entrée. Ils sont HORS de .app-content (seul à
-   couper ce qui dépasse sur les côtés) : un décalage de 18 px les ferait
-   déborder de l'écran sur la droite le temps de l'animation. */
-.tab-bars.tab-transition { animation-name: tabFade; }
 @media (prefers-reduced-motion: reduce) {
-  .tab-transition, .tab-transition.tab-exit { animation: none; transition: none; left: 0; }
+  .tab-transition, .tab-transition.tab-exit { animation: none; transition: none; }
 }
-@keyframes tabSlide { from { opacity: 0; left: var(--tab-slide, 18px); } to { opacity: 1; left: 0; } }
 @keyframes tabFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* --- Arrivée de l'app au lancement -------------------------------------

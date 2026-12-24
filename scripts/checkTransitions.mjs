@@ -88,13 +88,13 @@ try {
       return {
         earlyShift: window.__shifts.filter((s) => inExit(s.t)).reduce((n, s) => n + s.v, 0),
         totalShift: window.__shifts.filter((s) => s.t >= click).reduce((n, s) => n + s.v, 0),
-        sideways: Math.max(0, ...window.__xs.filter(([t, x]) => inExit(t) && x != null).map(([, x]) => Math.abs(x - x0))),
+        sideways: Math.max(0, ...window.__xs.filter(([t, x]) => t >= click && x != null).map(([, x]) => Math.abs(x - x0))),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         stuckExit: !!document.querySelector(".tab-transition.tab-exit"),
       };
     }, baseX);
     check(r.earlyShift === 0, `→ ${name} : aucun saut de mise en page pendant la sortie (${r.earlyShift.toFixed(4)})`);
-    check(r.sideways < 0.5, `→ ${name} : aucun glissement latéral pendant la sortie (${r.sideways.toFixed(1)} px)`);
+    check(r.sideways < 0.5, `→ ${name} : aucun glissement latéral, sortie et entrée (${r.sideways.toFixed(1)} px)`);
     check(r.totalShift <= MAX_TOTAL_SHIFT, `→ ${name} : décalage de mise en page total ≤ ${MAX_TOTAL_SHIFT} (${r.totalShift.toFixed(3)})`);
     check(r.overflow <= 0, `→ ${name} : la page ne déborde pas en largeur (${r.overflow} px)`);
     check(!r.stuckExit, `→ ${name} : la sortie est bien terminée`);

@@ -77,12 +77,13 @@
   --plum: #a884b8;
   --line: rgba(231,229,228,0.14);
   --page-bg: #131110;
-  --page-glow: rgba(255,255,255,0.04);
+  /* Fond uni la nuit : pas de halo ni de dégradé sous l'en-tête. */
+  --page-glow: transparent;
   --card-shadow: rgba(0,0,0,0.45);
   --surface: rgba(255,255,255,0.05);
   --surface-strong: rgba(255,255,255,0.09);
   --surface-soft: rgba(255,255,255,0.04);
-  --header-glow: rgba(255,255,255,0.05);
+  --header-glow: transparent;
   --modal-close-bg: rgba(255,255,255,0.08);
   --drag-handle: rgba(231,229,228,0.25);
   /* --chrome / --chrome-text ne sont volontairement PAS redéfinis ici :

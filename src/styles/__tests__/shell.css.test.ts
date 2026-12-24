@@ -29,16 +29,10 @@ describe("changement d'onglet (CSS)", () => {
     expect(rule(".tab-transition")).not.toMatch(/transition:[^;]*left/);
   });
 
-  it("la recherche et les filtres entrent par un fondu, sans glisser hors de l'écran", () => {
-    expect(SHELL_CSS).toContain(".tab-bars.tab-transition { animation-name: tabFade; }");
+  it("un onglet entre par un fondu seul, sans aucun déplacement", () => {
+    expect(rule(".tab-transition")).toMatch(/animation: tabFade /);
+    expect(SHELL_CSS).not.toContain("tabSlide");
     const fade = SHELL_CSS.slice(SHELL_CSS.indexOf("@keyframes tabFade"));
     expect(fade.slice(0, fade.indexOf("\n"))).not.toMatch(/\bleft\b|translate|transform/);
-  });
-
-  it("le contenu de l'onglet garde son glissement d'entrée, en 'left' (jamais 'transform' : .fab est en position: fixed)", () => {
-    const slide = SHELL_CSS.slice(SHELL_CSS.indexOf("@keyframes tabSlide"));
-    const line = slide.slice(0, slide.indexOf("\n"));
-    expect(line).toContain("left:");
-    expect(line).not.toMatch(/translate|transform/);
   });
 });
