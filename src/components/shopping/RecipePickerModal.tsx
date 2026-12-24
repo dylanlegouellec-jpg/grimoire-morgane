@@ -10,6 +10,7 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 import useDismissibleSheet from "../../hooks/useDismissibleSheet";
 import Flourish from "../common/Flourish";
 import Seal from "../common/Seal";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import type { Recipe } from "../../hooks/useRecipes";
 import { compareFr } from "../../utils/intlCache";
@@ -30,7 +31,7 @@ interface RecipePickerModalProps {
 /*  hooks/useShoppingLists.js.                                             */
 /* ------------------------------------------------------------------ */
 export default function RecipePickerModal({ recipes, onGenerate, onClose }: RecipePickerModalProps) {
-  const { t, dict } = useTranslation();
+  const { t, dict, language } = useTranslation();
   useBodyScrollLock(true);
   const modalRef = useFocusTrap<HTMLDivElement>(onClose);
   // scrollRef pointe sur .recipe-picker-body (le corps défilant), PAS sur
@@ -125,7 +126,7 @@ export default function RecipePickerModal({ recipes, onGenerate, onClose }: Reci
               {filtered.map((r) => (
                 <label className="recipe-select-row card" key={r.id}>
                   <input type="checkbox" checked={selected.includes(r.id)} onChange={() => toggleRecipe(r.id)} />
-                  <span>{r.title}</span>
+                  <span>{translateRecipeText(r.title, language)}</span>
                   <span className={`chip ${categoryClass(r)}`}>{(dict.labels as Record<string, string>)[categoryLabel(r)] || categoryLabel(r)}</span>
                 </label>
               ))}

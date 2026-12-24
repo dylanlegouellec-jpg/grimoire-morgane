@@ -4,6 +4,7 @@ import { ChevronLeft, PenLine, Search, X } from "lucide-react";
 import { MEAL_TYPES, COURSE_TYPES, DEFAULT_COURSE_TYPE, mealTypeHasCourse, toISODate, formatDayLabel } from "../../utils/planning";
 import { categoryClass, categoryLabel } from "../../utils/helpers";
 import { triggerHaptic } from "../../utils/haptics";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
@@ -263,7 +264,7 @@ export default function AddMealModal({
                     className="recipe-select-row card recipe-select-row-btn"
                     onClick={() => pickRecipe(r.id)}
                   >
-                    <span className="recipe-select-row-title">{r.title}</span>
+                    <span className="recipe-select-row-title">{translateRecipeText(r.title, language)}</span>
                     <span className={`chip ${categoryClass(r)}`}>{(dict.labels as Record<string, string>)[categoryLabel(r)] || categoryLabel(r)}</span>
                   </button>
                 ))}

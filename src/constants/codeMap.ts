@@ -293,6 +293,7 @@ export const CODE_DOCS: Record<string, string> = {
     "Télécharge une illustration IA chez Pollinations en attendant son tour (une image gratuite toutes les 45 secondes), sans jamais prendre leur bannière « limite atteinte » pour une photo.",
   "src/hooks/useMediaQuery.ts":
     "Dit si l'écran correspond à une règle de taille (par exemple « ordinateur »), et suit les changements en direct.",
+  "src/hooks/useRecipePhrases.ts": "En anglais : charge les vraies traductions des recettes du foyer et redessine les textes quand elles arrivent.",
   "src/hooks/useRescueAiImages.ts":
     "Range en tâche de fond les anciennes illustrations IA dans le stockage du foyer, pour qu'elles ne dépendent plus de Pollinations.",
   "src/utils/aiIllustration.ts":
@@ -357,6 +358,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Minuteur flottant hors du mode cuisine : pastille compacte (temps restant du minuteur le plus proche, « +N », état « prêt » pulsé) rendue dans <body>, qui rouvre le mode cuisine de la bonne recette ; sa croix arrête tous les minuteurs.",
   "src/utils/thumbnails.ts":
     "Miniatures des photos de recettes : dérive le chemin et l'URL publique de la miniature (~480 px) d'une photo du bucket recipe-images, et retient pour la session les miniatures manquantes et les rattrapages déjà tentés.",
+  "src/utils/recipePhrases.ts": "Lit les traductions anglaises des recettes du foyer (base, puis copie sur l'appareil).",
+  "supabase/migrations/20261224100000_recipe_translations.sql": "Table des traductions anglaises des recettes, lisible par le foyer seulement.",
   "src/utils/unusedPhotos.ts":
     "Récupère et efface les photos qui ne servent plus à aucune recette.",
   "src/utils/nutritionBatch.ts":

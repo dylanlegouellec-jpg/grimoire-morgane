@@ -26,3 +26,9 @@ it("reconnaît un plat salé", async () => {
 it("un jaune d’œuf n'est pas un œuf entier", async () => {
   expect((await call([{ qty: 2, unit: "", name: "jaunes d’oeuf" }], 1)).calories).toBe(116);
 });
+
+it("le chocolat au lait n'est pas du lait (gianduja)", async () => {
+  const r = await call([{ qty: 150, unit: "g", name: "noisettes non mondées" }, { qty: 150, unit: "g", name: "chocolat au lait" }, { qty: 120, unit: "g", name: "sucre glace" }, { qty: 4, unit: "g", name: "fleur de sel" }], 4);
+  expect(r.calories).toBeGreaterThan(540);
+  expect(r.calories).toBeLessThan(570);
+});

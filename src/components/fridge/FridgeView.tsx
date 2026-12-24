@@ -3,6 +3,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { Check, ChevronDown, Plus } from "lucide-react";
 import { ingredientKey } from "../../utils/helpers";
 import { triggerHaptic } from "../../utils/haptics";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { collectPantryOptions, missingIngredients, normalizeIngredientLabel, FRIDGE_CATEGORIES } from "./pantryUtils";
 import type { PantryOption } from "./pantryUtils";
@@ -41,7 +42,7 @@ interface FridgeViewProps {
 }
 
 export default function FridgeView({ recipes, pantry, setPantry, basics, search, onMoveBasicToVariable, onRemoveBasic, onResetPantry, onOpen }: FridgeViewProps) {
-  const { t, dict } = useTranslation();
+  const { t, dict, language } = useTranslation();
   const q = search.trim().toLowerCase();
   const [openCategories, setOpenCategories] = useState<Set<string>>(() => new Set());
   const [showAllRecipes, setShowAllRecipes] = useState(false);
@@ -128,12 +129,12 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
         <div className="basics-grid">
           {filteredBasics.map((name) => (
             <div className="basic-chip" key={name}>
-              <span>{name}</span>
+              <span>{translateRecipeText(name, language)}</span>
               <button
                 type="button"
                 className="basic-action"
                 onClick={() => onMoveBasicToVariable(name)}
-                aria-label={t("fridge.toggleBasicAria", { name })}
+                aria-label={t("fridge.toggleBasicAria", { name: translateRecipeText(name, language) })}
                 title={t("fridge.toggleBasicTitle")}
               >
                 ⇄
@@ -142,7 +143,7 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
                 type="button"
                 className="basic-action basic-action-remove"
                 onClick={() => onRemoveBasic(name)}
-                aria-label={t("fridge.removeBasicAria", { name })}
+                aria-label={t("fridge.removeBasicAria", { name: translateRecipeText(name, language) })}
                 title={t("fridge.removeBasicTitle")}
               >
                 ✕
@@ -193,7 +194,7 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
                         className={`pantry-chip ${pantrySet.has(opt.key) ? "active" : ""}`}
                         onClick={() => toggle(opt.key)}
                       >
-                        {pantrySet.has(opt.key) && <Check size={12} />} {opt.label}
+                        {pantrySet.has(opt.key) && <Check size={12} />} {translateRecipeText(opt.label, language)}
                       </button>
                     ))}
                   </div>
@@ -224,11 +225,11 @@ export default function FridgeView({ recipes, pantry, setPantry, basics, search,
               >
                 <div className="fridge-thumb"><DishArt recipe={recipe} size="thumb" /></div>
                 <div className="fridge-row-body">
-                  <h5>{recipe.title}</h5>
+                  <h5>{translateRecipeText(recipe.title, language)}</h5>
                   {tier === "ready" ? (
                     <span className="fridge-badge fridge-badge-ready"><Check size={12} /> {t("fridge.ready")}</span>
                   ) : tier === "almost" ? (
-                    <span className="fridge-missing">{t("fridge.missingPrefix")}{missing.map((m) => m.name).join(", ")}</span>
+                    <span className="fridge-missing">{t("fridge.missingPrefix")}{missing.map((m) => translateRecipeText(m.name, language)).join(", ")}</span>
                   ) : (
                     <span className="fridge-missing fridge-missing-far">{t("fridge.missingCount", { count: missing.length })}</span>
                   )}

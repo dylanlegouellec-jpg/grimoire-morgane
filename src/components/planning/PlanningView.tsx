@@ -5,6 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Plus, Send, User, Users } from 
 import { getWeekStart, addWeeks, getWeekDays, toISODate, isSameDay, formatWeekRange, formatDayLabel, MEAL_TYPES, COURSE_TYPES, courseTypeInfo, courseTypeOrder } from "../../utils/planning";
 import { triggerHaptic } from "../../utils/haptics";
 import { getStoredPlanningScope, storePlanningScope } from "../../utils/localSettings";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { useIsAnyModalOpen } from "../../hooks/useBodyScrollLock";
 import useHorizontalSwipe from "../../hooks/useHorizontalSwipe";
@@ -146,7 +147,7 @@ export default function PlanningView({ recipes, mealPlan, onAddMeal, onRemoveMea
   const labelForEntry = (entryLike: MealEntryLike) => {
     const entry = entryLike as MealPlanEntry;
     const recipe = entry.recipeId ? recipeById.get(entry.recipeId) : null;
-    return entry.customTitle || (recipe ? recipe.title : t("planning.recipeDeletedLabel"));
+    return entry.customTitle || (recipe ? translateRecipeText(recipe.title, language) : t("planning.recipeDeletedLabel"));
   };
 
   const goPrevWeek = () => { triggerHaptic(10); setWeekStart((w) => addWeeks(w, -1)); };

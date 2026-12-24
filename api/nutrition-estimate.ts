@@ -126,6 +126,11 @@ function extractProfile(nutriments: Record<string, unknown> | null | undefined):
 /* ------------------------------------------------------------------ */
 const LOCAL_NUTRITION_TABLE: [string, NutritionProfile][] = [
   // Précis d'abord : la première entrée trouvée l'emporte.
+  // Chocolat en tête : « chocolat au lait » était compté comme du LAIT.
+  ["chocolat noir", { energy: 546, protein: 5, carbs: 46, fat: 31 }],
+  ["chocolat au lait", { energy: 535, protein: 7, carbs: 59, fat: 30 }],
+  ["chocolat blanc", { energy: 539, protein: 6, carbs: 59, fat: 30 }],
+  ["chocolat", { energy: 546, protein: 5, carbs: 46, fat: 31 }],
   ["lait concentre sucre", { energy: 325, protein: 8, carbs: 55, fat: 8.7 }],
   ["jaunes d'oeuf", { energy: 322, protein: 16, carbs: 3.6, fat: 27 }],
   ["jaune d'oeuf", { energy: 322, protein: 16, carbs: 3.6, fat: 27 }],
@@ -173,10 +178,6 @@ const LOCAL_NUTRITION_TABLE: [string, NutritionProfile][] = [
   ["levure chimique", { energy: 53, protein: 0, carbs: 38, fat: 0 }],
   ["levure boulangere", { energy: 105, protein: 8, carbs: 33, fat: 2 }],
   ["levure", { energy: 105, protein: 8, carbs: 33, fat: 2 }],
-  ["chocolat noir", { energy: 546, protein: 5, carbs: 46, fat: 31 }],
-  ["chocolat au lait", { energy: 535, protein: 7, carbs: 59, fat: 30 }],
-  ["chocolat blanc", { energy: 539, protein: 6, carbs: 59, fat: 30 }],
-  ["chocolat", { energy: 546, protein: 5, carbs: 46, fat: 31 }],
   ["miel", { energy: 304, protein: 0.3, carbs: 82, fat: 0 }],
   ["vanille", { energy: 288, protein: 0.1, carbs: 13, fat: 0.1 }],
   ["sel", { energy: 0, protein: 0, carbs: 0, fat: 0 }],
@@ -270,6 +271,10 @@ const PIECE_WEIGHTS = [
   { test: /blancs? d['’](oeuf|œuf)/i, grams: 33 },
   { test: /sachet|levure/i, grams: 11 },
   { test: /vanille/i, grams: 3 },
+  { test: /^[ée]clats? /i, grams: 15 },
+  { test: /optionnel|facultatif|quelques gouttes/i, grams: 1 },
+  { test: /tasses? de sucre/i, grams: 200 },
+  { test: /tasses? de farine/i, grams: 125 },
   { test: /g[ée]latine/i, grams: 2 },
   { test: /cr[êe]pes? dentelle/i, grams: 10 },
   { test: /gousses? d['’]ail/i, grams: 5 },

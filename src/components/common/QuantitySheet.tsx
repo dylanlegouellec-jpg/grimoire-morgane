@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { triggerHaptic } from "../../utils/haptics";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
+import { translateRecipeText } from "../../utils/recipeTranslation";
 import { useTranslation } from "../../contexts/LanguageContext";
 import { useUnits } from "../../contexts/UnitsContext";
 import { shoppingUnitOptions } from "../../utils/units";
@@ -43,7 +44,7 @@ interface QuantitySheetProps {
 }
 
 export default function QuantitySheet({ item, onChange, onClose }: QuantitySheetProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   useBodyScrollLock(true);
   const modalRef = useFocusTrap<HTMLDivElement>(onClose);
   const sheet = useDismissibleSheet(onClose, { scrollRef: modalRef });
@@ -83,7 +84,7 @@ export default function QuantitySheet({ item, onChange, onClose }: QuantitySheet
         {...sheet.panHandlers}
       >
         <CloseButton onClick={onClose} aria-label={t("common.close")} />
-        <h2 className="dropcap-title">{item.name}</h2>
+        <h2 className="dropcap-title">{translateRecipeText(item.name, language)}</h2>
         <Flourish />
 
         <input

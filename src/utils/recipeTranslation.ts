@@ -170,6 +170,8 @@ const CULINARY_FR_EN: [string, string][] = [
   // Unités qu'un foyer ajoute volontiers (Réglages > Unités des ingrédients,
   // voir utils/units.ts — suggestions en un appui) ; une unité ajoutée
   // inconnue d'ici s'affiche simplement telle qu'écrite.
+  ["boîtes", "tins"],
+  ["boîte", "tin"],
   ["tranches", "slices"],
   ["tranche", "slice"],
   ["verres", "glasses"],
@@ -252,6 +254,34 @@ const CULINARY_FR_EN: [string, string][] = [
   ["framboise", "raspberry"],
   ["fraises", "strawberries"],
   ["fraise", "strawberry"],
+  ["jaunes d'oeuf", "egg yolks"],
+  ["jaunes d'œuf", "egg yolks"],
+  ["blancs d'oeuf", "egg whites"],
+  ["blancs d'œuf", "egg whites"],
+  ["blancs en neige", "stiffly beaten egg whites"],
+  ["maïzena", "cornstarch"],
+  ["feuilles de gélatine", "gelatine sheets"],
+  ["feuille de gélatine", "gelatine sheet"],
+  ["gélatine", "gelatine"],
+  ["lait entier", "whole milk"],
+  ["lait concentré sucré", "sweetened condensed milk"],
+  ["beurre mou", "soft butter"],
+  ["beurre fondu", "melted butter"],
+  ["beurre demi-sel", "salted butter"],
+  ["fleur de sel", "flaky sea salt"],
+  ["sucre semoule", "caster sugar"],
+  ["poudre d'amande", "ground almonds"],
+  ["pépites de chocolat", "chocolate chips"],
+  ["cacao en poudre", "cocoa powder"],
+  ["viande hachée", "minced meat"],
+  ["oignons", "onions"],
+  ["carottes", "carrots"],
+  ["tomates", "tomatoes"],
+  ["pommes de terre", "potatoes"],
+  ["citrons", "lemons"],
+  ["champignons", "mushrooms"],
+  ["miel", "honey"],
+  ["riz", "rice"],
   ["pommes", "apples"],
   ["pomme", "apple"],
 
@@ -281,6 +311,13 @@ const CULINARY_FR_EN: [string, string][] = [
   // traduction de "verser"/"versez" ci-dessus — un mot français ajouté ici
   // ne doit jamais réutiliser un mot anglais déjà produit ailleurs dans ce
   // dictionnaire, sous peine d'un second remplacement en cascade).
+  ["et", "and"],
+  ["ou", "or"],
+  ["le", "the"],
+  ["la", "the"],
+  ["les", "the"],
+  ["pendant", "for"],
+  ["jusqu'à", "until"],
   ["dans", "in"],
   ["avec", "with"],
   ["sur", "on"],
@@ -369,6 +406,17 @@ function expandElisions(text: string): string {
   });
 }
 
+// Vraies traductions des recettes du foyer (voir utils/recipePhrases.ts),
+// toujours préférées au mot à mot ci-dessus. Clé : phraseKey(texte français).
+export type RecipePhrases = Record<string, string>;
+let recipePhrases = new Map<string, string>();
+export function phraseKey(text: string): string {
+  return text.replace(/’/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+}
+export function setRecipePhrases(phrases: RecipePhrases): void {
+  recipePhrases = new Map(Object.entries(phrases));
+}
+
 /* ------------------------------------------------------------------ */
 /*  API PUBLIQUE                                                        */
 /* ------------------------------------------------------------------ */
@@ -380,7 +428,9 @@ function expandElisions(text: string): string {
 // quel, sans aucun coût de calcul.
 export function translateRecipeText(text: string, language: string): string {
   if (language !== "en" || !text) return text;
-  let result = applyPossessiveRewrite(String(text));
+  const known = recipePhrases.get(phraseKey(String(text)));
+  if (known) return matchCase(known, String(text).trim());
+  let result = applyPossessiveRewrite(String(text).replace(/’/g, "'"));
   for (const [fr, en] of SORTED_ENTRIES) {
     result = result.replace(buildEntryRegex(fr), (match) => matchCase(en, match));
   }

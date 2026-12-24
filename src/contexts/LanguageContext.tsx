@@ -21,6 +21,7 @@ interface LanguageContextValue {
   language: string;
   t: (key: string, vars?: Record<string, unknown>) => string;
   dict: TranslationTree;
+  phrasesVersion?: number;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
@@ -31,15 +32,17 @@ const LanguageContext = createContext<LanguageContextValue>({
 
 interface LanguageProviderProps {
   language: string;
+  /** Change quand les traductions des recettes arrivent (useRecipePhrases) : redessine les textes. */
+  phrasesVersion?: number;
   children: ReactNode;
 }
 
-export function LanguageProvider({ language, children }: LanguageProviderProps) {
+export function LanguageProvider({ language, phrasesVersion = 0, children }: LanguageProviderProps) {
   const value = useMemo<LanguageContextValue>(() => {
     const dict = translations[language as keyof typeof translations] || translations.fr;
     const t = (key: string, vars?: Record<string, unknown>) => translate(dict, key, vars);
-    return { language, t, dict };
-  }, [language]);
+    return { language, t, dict, phrasesVersion };
+  }, [language, phrasesVersion]);
 
   // Langue de la page pour les lecteurs d'écran (sinon un texte anglais était
   // lu avec une voix française, <html lang="fr"> restant figé).

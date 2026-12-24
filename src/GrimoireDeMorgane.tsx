@@ -33,6 +33,7 @@ import type { TextSize, Language, IconStyle } from "./utils/localSettings";
 import useSupabaseAuth from "./hooks/useSupabaseAuth";
 import useToast from "./hooks/useToast";
 import useRecipes from "./hooks/useRecipes";
+import useRecipePhrases from "./hooks/useRecipePhrases";
 import useRescueAiImages from "./hooks/useRescueAiImages";
 import usePantry from "./hooks/usePantry";
 import useMealPlan from "./hooks/useMealPlan";
@@ -284,6 +285,7 @@ export default function GrimoireDeMorgane() {
     showToast,
   });
 
+  const phrasesVersion = useRecipePhrases(language, householdId);
   useRescueAiImages({
     enabled: !!user && connectionStatus === "online",
     householdId,
@@ -510,7 +512,7 @@ export default function GrimoireDeMorgane() {
   };
 
   return (
-    <LanguageProvider language={language}>
+    <LanguageProvider language={language} phrasesVersion={phrasesVersion}>
       <IconStyleProvider iconStyle={iconStyle}>
         <UnitsProvider unitSettings={unitSettings} setUnitSettings={setUnitSettings}>
         <AppShell
