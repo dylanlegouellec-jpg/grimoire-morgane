@@ -1,10 +1,9 @@
 /* ------------------------------------------------------------------ */
-/*  CRÉATION ET ENREGISTREMENT D'UNE RECETTE — tache d'encre, titre à   */
-/*  la plume, champs en cascade, cachet de cire, halo de la carte.      */
+/*  FORMULAIRE DE RECETTE — ouverture, cachet de cire, halo de la carte. */
 /*  Mécanique et minutages : components/recipe/form/createAnimations.ts  */
 /*  (les délais ci-dessous en ms doivent rester alignés sur ses          */
-/*  constantes). Uniquement transform/opacity/clip-path : rien ne        */
-/*  déclenche de recalcul de mise en page pendant l'animation.           */
+/*  constantes). Uniquement transform/opacity : rien ne déclenche de     */
+/*  recalcul de mise en page pendant l'animation.                        */
 /* ------------------------------------------------------------------ */
 
 :root {
@@ -17,101 +16,16 @@
   --spark-edge: #e2ad3c;
 }
 
-/* --- A) Tache d'encre ------------------------------------------------ */
-/* Calque plein écran posé JUSTE AVANT le fond de la modale (même
-   z-index : l'ordre du DOM le met dessous). Il ne capte les touchers que
-   le temps que la page s'ouvre (pas de tap « à travers » vers la grille) ;
-   ensuite la page le recouvre entièrement, puis il est retiré du DOM. */
-.ink-blot {
-  position: fixed; inset: 0; z-index: 55;
-  background:
-    radial-gradient(circle at var(--ink-x, 85%) var(--ink-y, 85%), #3b2c19 0, var(--chrome) 34%, #120c05 100%);
-  clip-path: circle(0 at var(--ink-x, 85%) var(--ink-y, 85%));
-  will-change: clip-path, opacity;
-}
-/* Thème sombre : la page est presque noire, une encre un peu plus chaude
-   et plus claire au centre garde la tache lisible avant que la page ne
-   s'ouvre dedans. */
-[data-theme="dark"] .ink-blot {
-  background:
-    radial-gradient(circle at var(--ink-x, 85%) var(--ink-y, 85%), #5a4224 0, #33261a 38%, #0d0905 100%);
-}
-/* Gouttelettes projetées par l'impact de la plume, aussitôt rattrapées
-   par la tache. */
-.ink-drops { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
-.ink-drop {
-  position: absolute; left: var(--ink-x); top: var(--ink-y);
-  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  border-radius: 50%; background: var(--chrome);
-  opacity: 0;
-  animation: ink-drop 300ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay, 0ms) both;
-}
-@keyframes ink-drop {
-  0% { opacity: 0; transform: rotate(var(--a)) translateX(14px) scale(0.6); }
-  10% { opacity: 1; }
-  70% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(1); }
-}
+/* --- Ouverture du formulaire ------------------------------------------- */
+/* La feuille monte du bas de l'écran. En CSS et uniquement transform :
+   l'animation tourne hors du fil principal et ne saute pas d'images pendant
+   que le formulaire finit de se construire. */
+.form-open-fade { animation: form-fade 240ms ease-out; }
+.form-open-slide { animation: form-slide 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes form-fade { from { background-color: rgba(20,14,4,0); } }
+@keyframes form-slide { from { transform: translateY(100%); } }
 
-/* Titre écrit à la plume (QuillTitle). */
-.quill-title { position: relative; display: inline-block; }
-.quill-char {
-  animation: quill-char 220ms ease-out backwards;
-  white-space: pre;
-}
-@keyframes quill-char {
-  0% { opacity: 0; color: var(--gold-text); }
-  45% { opacity: 1; color: var(--gold-text); }
-  100% { opacity: 1; }
-}
-.quill-nib-track {
-  position: absolute; inset: 0; pointer-events: none;
-  transform: translateX(0);
-  animation:
-    quill-track var(--quill-write) linear var(--quill-start) both,
-    quill-nib-fade calc(var(--quill-write) + 260ms) ease-out var(--quill-start) both;
-}
-.quill-nib {
-  position: absolute; left: 1px; top: 4%; height: 84%; width: 2px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(243,214,140,0), var(--gold-light) 35%, var(--gold));
-  transform: skewX(-24deg);
-  box-shadow: 0 0 6px 1px rgba(232,190,90,0.65);
-}
-@keyframes quill-track { from { transform: translateX(0); } to { transform: translateX(100%); } }
-@keyframes quill-nib-fade {
-  0% { opacity: 0; }
-  12% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { opacity: 0; }
-}
-/* Texte complet pour les lecteurs d'écran (les lettres animées sont
-   aria-hidden). */
-.quill-sr {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
-}
-
-/* Champs en cascade pendant que la page s'ouvre. Ordre des enfants du
-   formulaire : 1 fermer, 2 titre (déjà animé), 3 fleuron, 4 nom,
-   5 catégorie/temps/parts, 6 nutrition, 7 ingrédients, 8 étapes, 9 notes,
-   10 pied. Les délais suivent INK_INTRO_MS (createAnimations.ts). */
-.form-ink-cascade > * { animation: ink-field-in 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.form-ink-cascade > :nth-child(2) { animation: none; }
-.form-ink-cascade > :nth-child(1) { animation-delay: 420ms; }
-.form-ink-cascade > :nth-child(3) { animation-delay: 300ms; }
-.form-ink-cascade > :nth-child(4) { animation-delay: 340ms; }
-.form-ink-cascade > :nth-child(5) { animation-delay: 380ms; }
-.form-ink-cascade > :nth-child(6) { animation-delay: 420ms; }
-.form-ink-cascade > :nth-child(7) { animation-delay: 460ms; }
-.form-ink-cascade > :nth-child(8) { animation-delay: 500ms; }
-.form-ink-cascade > :nth-child(n+9) { animation-delay: 540ms; }
-@keyframes ink-field-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* --- B) Cachet de cire ------------------------------------------------ */
+/* --- Cachet de cire ------------------------------------------------ */
 /* Dans la feuille (position absolue dans son contenu défilant) : il vole
    avec elle vers la carte ensuite. Chute 0-360 ms (SEAL_IMPACT_MS), puis
    écrasement, rebond, repos vers 640 ms. */
@@ -211,9 +125,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Le JS ne joue déjà ni la tache ni le sceau dans ce cas ; filet de
+  /* Le JS ne joue déjà pas le sceau dans ce cas ; filet de
      sécurité, et halo de la carte réduit à un simple fondu. */
-  .ink-blot, .ink-drops, .wax-seal-stage { display: none; }
-  .quill-char, .quill-nib-track, .form-ink-cascade > * { animation: none; }
+  .wax-seal-stage { display: none; }
+  .form-open-slide { animation: none; }
   .recipe-card.card-sealed { animation: none; }
 }

@@ -426,7 +426,7 @@ export const CODE_DOCS: Record<string, string> = {
   "src/styles/nutritionBatch.css":
     "Styles de l'écran d'estimation nutritionnelle en lot (liste des recettes, barre de progression, états).",
   "src/styles/createAnimations.css":
-    "Styles des animations de création et d'enregistrement d'une recette : tache d'encre, plume, champs en cascade, cachet de cire et halo de la carte.",
+    "Styles de l'animation d'enregistrement d'une recette : cachet de cire et halo de la carte.",
   "src/styles/recipePager.css":
     "Styles de la vue livre de la fiche recette : page voisine, ombres du tournage, folio « 3 / 24 » et ses flèches.",
   "src/styles/unitsSettings.css":
@@ -496,9 +496,9 @@ export const CODE_DOCS: Record<string, string> = {
   "src/components/recipe/RecipeForm.tsx":
     "Le formulaire de création et de modification d'une recette : garde l'état de la recette, l'enregistre, et demande confirmation si des modifications ne sont pas enregistrées. Ses morceaux sont dans recipe/form/.",
   "src/components/recipe/form/createAnimations.ts":
-    "Mécanique des animations de création et d'enregistrement d'une recette : minutages, tache d'encre depuis le bouton « + », vol de la feuille vers sa carte et halo doré de la carte scellée.",
-  "src/components/recipe/form/QuillAndSeal.tsx":
-    "Dessins animés du formulaire de recette : le titre écrit à la plume lettre par lettre et le cachet de cire qui tombe à l'enregistrement.",
+    "Mécanique de l'animation d'enregistrement d'une recette : minutages, vol de la feuille vers sa carte et halo doré de la carte scellée.",
+  "src/components/recipe/form/WaxSeal.tsx":
+    "Le sceau de cire qui tombe sur la fiche à l'enregistrement d'une recette.",
   "src/components/recipe/form/ServingsPickerModal.tsx":
     "Feuille Portions du formulaire de recette : choix Personnes / À l'unité, roue du nombre, champ d'unité libre avec suggestions en un appui.",
   "src/components/recipe/form/recipeFormRows.ts":
