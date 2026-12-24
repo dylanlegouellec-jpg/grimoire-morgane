@@ -369,6 +369,8 @@ export const CODE_DOCS: Record<string, string> = {
   "src/utils/driveTitles.ts":
     "Compare un titre de fichier Drive à ceux du grimoire, pour ne pas proposer une recette en double.",
   "supabase/migrations/20261224110000_drive_import.sql": "Le dossier Drive relié à chaque foyer et les fichiers déjà traités.",
+  "src/utils/recipeSheet.ts":
+    "Écrit une recette au format du modèle du Drive (Word, ou texte sur Android) et ouvre le partage du téléphone.",
   "src/utils/unusedPhotos.ts":
     "Récupère et efface les photos qui ne servent plus à aucune recette.",
   "src/utils/nutritionBatch.ts":
@@ -574,7 +576,7 @@ export const CODE_DOCS: Record<string, string> = {
   "src/components/common/CategoryIcon.tsx":
     "Affiche l'icône d'une catégorie en emoji ou en version vectorielle, selon le réglage « style des icônes ».",
   "src/components/common/DataBackupModal.tsx":
-    "La sous-vue « Sauvegarde & importation » des Réglages : exporter ou importer le grimoire, importer une fiche texte ou un lien.",
+    "La sous-vue « Sauvegarde du grimoire » des Réglages : exporter ou restaurer le grimoire entier.",
   "src/components/common/DriveImportModal.tsx":
     "Les nouvelles recettes trouvées dans le dossier Google Drive : relire, cocher, ajouter ou ignorer.",
   "src/components/common/TrashModal.tsx":
@@ -637,8 +639,10 @@ export const CODE_DOCS: Record<string, string> = {
     "Les Réglages du grimoire, une liste façon iOS : profil, foyer, apparence, accessibilité, sauvegarde, livre de cuisine, diagnostics. Les sous-vues s'ouvrent par-dessus.",
   "src/components/common/SegmentedControl.tsx":
     "Un contrôle segmenté façon iOS pour un choix à deux ou trois options (thème, langue, taille du texte…), avec une pastille qui glisse.",
+  "src/components/common/RecipeImportPanel.tsx":
+    "La sous-vue « Importer des recettes » des Réglages : dossier Drive, lien, texte ou fichier de recette.",
   "src/components/common/ShareRecipeModal.tsx":
-    "Le partage d'une recette : lien public, code, téléchargement de la fiche et de la carte en image.",
+    "Le partage d'une recette : lien public, envoi vers le Drive, code, téléchargement de la fiche et de la carte en image.",
   "src/components/common/Switch.tsx":
     "Un interrupteur on/off.",
   "src/components/common/TextShareModal.tsx":

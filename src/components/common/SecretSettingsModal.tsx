@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, BookOpen, ChevronLeft, ChevronRight, Compass, Home, LogOut, Palette, Pencil, Save, Scale, SlidersHorizontal, Sparkles, Trash2, UserCircle2 } from "lucide-react";
+import { Activity, BookOpen, BookPlus, ChevronLeft, ChevronRight, Compass, Home, LogOut, Palette, Pencil, Save, Scale, SlidersHorizontal, Sparkles, Trash2, UserCircle2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/helpers";
 import { getCachedProfile, getProfile } from "../../utils/profile";
 import type { ProfileRow } from "../../utils/profile";
@@ -17,6 +17,7 @@ import ProfileEditor from "./ProfileEditor";
 import AppearanceSettingsModal from "./AppearanceSettingsModal";
 import AccessibilitySettingsModal from "./AccessibilitySettingsModal";
 import DataBackupModal from "./DataBackupModal";
+import RecipeImportPanel from "./RecipeImportPanel";
 import UnitsSettingsModal from "./UnitsSettingsModal";
 import TrashModal from "./TrashModal";
 import NutritionBatchModal from "./NutritionBatchModal";
@@ -31,7 +32,7 @@ import CloseButton from "./CloseButton";
 // La hauteur minimale écarte les téléphones couchés.
 const DESKTOP_SETTINGS_QUERY = "(min-width: 860px) and (min-height: 501px)";
 
-type SettingsView = "main" | "appearance" | "accessibility" | "units" | "backup" | "household" | "nutrition" | "trash";
+type SettingsView = "main" | "appearance" | "accessibility" | "units" | "import" | "backup" | "household" | "nutrition" | "trash";
 
 interface SecretSettingsModalUser {
   id: string;
@@ -285,6 +286,11 @@ export default function SecretSettingsModal({
         <DataBackupModal
           onExport={onExport}
           onImportFile={(e) => { onImportFile(e); closeAll(); }}
+        />
+      )}
+      {view === "import" && (
+        <RecipeImportPanel
+          onImportFile={(e) => { onImportFile(e); closeAll(); }}
           onImportTextRecipe={() => { onImportTextRecipe(); closeAll(); }}
           onImportLink={() => { onImportLink(); closeAll(); }}
           onImportDrive={onImportDrive && (() => { onImportDrive(); closeAll(); })}
@@ -411,6 +417,12 @@ export default function SecretSettingsModal({
 
           <p className="ios-group-title">{t("settings.dataHousehold")}</p>
           <div className="ios-group">
+            <button type="button" className="ios-row" {...rowProps("import")}>
+              <span className="ios-row-icon" style={{ background: "var(--gold)" }}><BookPlus size={16} /></span>
+              <span className="ios-row-title">{t("recipeImport.title")}</span>
+              <ChevronRight size={18} className="ios-chevron" />
+              <HapticTap />
+            </button>
             <button type="button" className="ios-row" {...rowProps("backup")}>
               <span className="ios-row-icon" style={{ background: "var(--forest)" }}><Save size={16} /></span>
               <span className="ios-row-title">{t("settings.backup")}</span>

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { AlignLeft, Copy, Download, FileText, Image as ImageIcon, Link as LinkIcon } from "lucide-react";
+import { AlignLeft, Copy, Download, FileText, FolderUp, Image as ImageIcon, Link as LinkIcon } from "lucide-react";
 import { MODAL_BACKDROP_MOTION, MODAL_SHEET_MOTION } from "../../constants/motion";
 import {
   encodeRecipeCode,
@@ -13,6 +13,7 @@ import {
   triggerHaptic,
   shareOrDownloadBlob,
 } from "../../utils/helpers";
+import { sendRecipeSheet } from "../../utils/recipeSheet";
 import { NUTRI_COLORS, estimateNutriscoreLocal } from "../../utils/nutriscore";
 import { generateRecipeCardPng } from "../../utils/recipeCardCanvas";
 import { generateCookbookPdf } from "../../utils/cookbookPdf";
@@ -39,7 +40,7 @@ interface ShareRecipeModalProps {
   showToast: (msg: string) => void;
 }
 
-type BusyState = "png" | "pdf" | "text" | null;
+type BusyState = "png" | "pdf" | "text" | "drive" | null;
 
 // Construit un texte brut (pour navigator.share, qui n'accepte pas de HTML
 // mis en forme) reprenant la structure de la fiche : titre, ingrédients
@@ -258,6 +259,19 @@ export default function ShareRecipeModal({ recipe, servings, ingredients, onClos
     }
   };
 
+  const doSendToDrive = async () => {
+    if (busy) return;
+    triggerHaptic(15);
+    setBusy("drive");
+    try {
+      const result = await sendRecipeSheet(recipe);
+      if (result === "downloaded") showToast(t("share.driveDownloadedToast"));
+      else if (!result) showToast(t("share.downloadImpossibleToast"));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const doExportText = async () => {
     triggerHaptic(15);
     setBusy("text");
@@ -333,6 +347,14 @@ export default function ShareRecipeModal({ recipe, servings, ingredients, onClos
           <p className="hint" style={{ fontStyle: "normal" }}>{t("share.publicLinkHint")}</p>
           <div className="share-option-row">
             <Seal tone="gold" onClick={doCopyPublicLink}><LinkIcon size={16} /> {t("share.copyPublicLink")}</Seal>
+          </div>
+
+          <h4 style={{ marginTop: 22 }}>{t("share.driveTitle")}</h4>
+          <p className="hint" style={{ fontStyle: "normal" }}>
+            {t("share.driveHint", { folder: t(recipe.category === "Sucré" ? "filters.sucre" : "filters.sale") })}
+          </p>
+          <div className="share-option-row">
+            <Seal tone="gold" onClick={doSendToDrive} disabled={busy !== null}><FolderUp size={16} /> {t("share.sendToDrive")}</Seal>
           </div>
 
           <h4 style={{ marginTop: 22 }}>{t("share.cookbook")}</h4>

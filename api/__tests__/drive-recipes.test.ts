@@ -23,8 +23,8 @@ beforeEach(() => {
     if (url.includes("/drive_seen_files")) return init.method === "POST" ? new Response(null, { status: 201 }) : json([{ file_id: "ignored" }]);
     if (url.includes("/recipes?")) return json([{ title: "Focaccia" }]);
     if (url.includes("oauth2")) return json({ access_token: "tok" });
-    if (url.includes("'root' in parents")) return json({ files: [{ id: "sweet", name: "Sucré", mimeType: FOLDER }, { id: "m", name: "Modèle", mimeType: DOC }, { id: "fo", name: "Foccacia", mimeType: DOC }] });
-    if (url.includes("'sweet' in parents")) return json({ files: [{ id: "new", name: "Tarte", mimeType: DOC }, { id: "ignored", name: "Flan", mimeType: DOC }, { id: "pdf", name: "Scan", mimeType: "application/pdf" }] });
+    if (url.includes("'root' in parents")) return json({ files: [{ id: "sweet", name: "Sucré", mimeType: FOLDER }, { id: "m", name: "Modèle", mimeType: DOC }, { id: "fo", name: "Foccacia.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }] });
+    if (url.includes("'sweet' in parents")) return json({ files: [{ id: "new", name: "Tarte", mimeType: DOC }, { id: "ignored", name: "Flan", mimeType: DOC }, { id: "pdf", name: "Scan.pdf", mimeType: "application/pdf" }] });
     if (url.includes("/export")) return new Response("Ingrédients :");
     throw new Error(`Appel inattendu ${url}`);
   }));
@@ -40,7 +40,7 @@ const call = async (body: Record<string, unknown>, authorization: string | undef
 it("ne renvoie que les nouvelles fiches, avec la catégorie du dossier", async () => {
   expect(await call({ householdId: HOUSE })).toEqual({
     status: 200,
-    body: { files: [{ id: "new", name: "Tarte", category: "Sucré", text: "Ingrédients :" }], known: 1, unreadable: ["Scan"] },
+    body: { files: [{ id: "new", name: "Tarte", category: "Sucré", text: "Ingrédients :" }], known: 1, unreadable: ["Scan.pdf"] },
   });
   const marked = calls.find((c) => c.init.method === "POST" && c.url.includes("drive_seen_files"));
   expect(JSON.parse(String(marked?.init.body))).toEqual([{ household_id: HOUSE, file_id: "fo" }]);
