@@ -1,8 +1,7 @@
-import { useId } from "react";
+import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
 import { triggerHaptic } from "../../utils/helpers";
-import { SPRING_PILL } from "../../constants/motion";
+import NavPill from "./NavPill";
 import HapticTap from "./HapticTap";
 
 interface SegmentedOption {
@@ -32,19 +31,17 @@ interface SegmentedControlProps {
 /*  (utile pour une variante iconographique à 2 options, qui n'a pas         */
 /*  besoin d'occuper toute la largeur comme Thème/Langue). */
 /*                                                                        */
-/*  Fond de l'option active glissant d'une option à l'autre — Framer      */
-/*  Motion `layoutId`, même principe que .nav-pill (NavButton.jsx) et      */
-/*  .filter-indicator (AppShell.jsx/RecipePickerModal.jsx). `useId()`       */
-/*  donne à CHAQUE instance de ce composant partagé son propre layoutId :   */
-/*  plusieurs contrôles segmentés distincts peuvent être montés en même     */
-/*  temps à l'écran (ex. Thème ET Langue dans les Réglages) — sans un id     */
-/*  propre à chacun, Framer les confondrait en un seul groupe et ferait      */
-/*  glisser leurs pastilles l'une vers l'autre au montage.                    */
+/*  Fond de l'option active : NavPill, mesuré DANS le contrôle. Avant, un  */
+/*  layoutId Framer mesurait la page : au retour sur l'onglet Plan, la      */
+/*  pastille traversait tout l'écran et rebondissait, et le contenu         */
+/*  sautillait d'un pixel sur iPhone.                                       */
 /* ------------------------------------------------------------------ */
 export default function SegmentedControl({ options, value, onChange, ariaLabel, compact = false }: SegmentedControlProps) {
-  const layoutId = useId();
+  // État (et non useRef) : la pastille se mesure dès que le contrôle existe.
+  const [el, setEl] = useState<HTMLElement | null>(null);
   return (
-    <div className={`segmented ${compact ? "segmented-compact" : ""}`} role="tablist" aria-label={ariaLabel}>
+    <div ref={setEl} className={`segmented ${compact ? "segmented-compact" : ""}`} role="tablist" aria-label={ariaLabel}>
+      <NavPill nav={el} activeKey={value} className="segmented-pill" />
       {options.map((opt) => {
         const Icon = opt.icon;
         const active = value === opt.value;
@@ -53,19 +50,13 @@ export default function SegmentedControl({ options, value, onChange, ariaLabel, 
             key={opt.value}
             type="button"
             role="tab"
+            data-tab={opt.value}
             aria-selected={active}
             aria-label={opt.ariaLabel || opt.label || undefined}
             title={opt.ariaLabel || opt.label || undefined}
             className={`segmented-btn ${active ? "active" : ""}`}
             onClick={() => { if (!active) { triggerHaptic(15); onChange(opt.value); } }}
           >
-            {active && (
-              <motion.span
-                layoutId={`${layoutId}-pill`}
-                className="segmented-pill"
-                transition={SPRING_PILL}
-              />
-            )}
             {Icon && <Icon size={14} />}
             {opt.label && <span>{opt.label}</span>}
             <HapticTap />
