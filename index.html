@@ -2,6 +2,46 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <!-- #f5f0e1 (blanc cassé générique) ne correspondait plus à --parchment
+         (#f1e6c8, la vraie couleur de fond de l'app depuis son thème
+         actuel) — un écart visible en haut de l'écran, la barre d'état
+         installée (icônes horloge/réseau/batterie) affichant une teinte
+         différente du reste de la page juste en dessous. Valeur "claire"
+         ici : premier repli avant que le JS n'ait tourné, voir applyTheme()
+         (utils/theme.js) qui corrige ensuite cette balise vers la vraie
+         couleur du thème réellement appliqué (clair/sombre/système, ET le
+         choix explicite de l'utilisateur s'il diffère du système). -->
+    <meta name="theme-color" content="#f1e6c8">
+    <!-- Fond de la page AVANT toute feuille de style : sans "color-scheme", le
+         navigateur peint d'abord une page blanche, même en thème sombre. Fixée
+         au thème choisi par le script ci-dessous, puis par applyTheme(). -->
+    <meta name="color-scheme" content="light">
+    <!-- Thème clair/sombre résolu AVANT la toute première peinture : l'écran
+         de démarrage ci-dessous (#splash) n'existe que dans cette page, avant
+         que React ne charge et que applyTheme() (utils/theme.ts) ne pose le
+         vrai thème sur <html> — sans ce petit script, un utilisateur en
+         thème sombre verrait d'abord un éclair crème. Même règle que
+         resolveTheme() : choix explicite stocké ("light"/"dark"), sinon le
+         thème du système. Rien d'autre que data-theme et la couleur de barre
+         d'état ici ; tout le reste revient à applyTheme() dès que l'app
+         démarre. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("grimoire_theme");
+          var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) {
+            document.documentElement.setAttribute("data-theme", "dark");
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1c1917");
+            document.querySelector('meta[name="color-scheme"]').setAttribute("content", "dark");
+          }
+        } catch (e) { /* stockage indisponible : thème clair par défaut */ }
+      })();
+    </script>
+    <style>
+      html { background: #f1e6c8; }
+      html[data-theme="dark"] { background: #1c1917; }
+    </style>
     <!-- Pas de "viewport-fit=cover" (retiré) : en PWA installée sur iPhone, il
          demande à iOS d'étendre la webview bord à bord, ce qu'iOS fait
          VISUELLEMENT — mais en gardant un viewport de mise en page amputé de
@@ -125,45 +165,12 @@
          la webview sous la barre d'état et sa hauteur correspond enfin à la
          place qu'elle occupe réellement. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <!-- #f5f0e1 (blanc cassé générique) ne correspondait plus à --parchment
-         (#f1e6c8, la vraie couleur de fond de l'app depuis son thème
-         actuel) — un écart visible en haut de l'écran, la barre d'état
-         installée (icônes horloge/réseau/batterie) affichant une teinte
-         différente du reste de la page juste en dessous. Valeur "claire"
-         ici : premier repli avant que le JS n'ait tourné, voir applyTheme()
-         (utils/theme.js) qui corrige ensuite cette balise vers la vraie
-         couleur du thème réellement appliqué (clair/sombre/système, ET le
-         choix explicite de l'utilisateur s'il diffère du système). -->
-    <meta name="theme-color" content="#f1e6c8">
-    <!-- Thème clair/sombre résolu AVANT la toute première peinture : l'écran
-         de démarrage ci-dessous (#splash) n'existe que dans cette page, avant
-         que React ne charge et que applyTheme() (utils/theme.ts) ne pose le
-         vrai thème sur <html> — sans ce petit script, un utilisateur en
-         thème sombre verrait d'abord un éclair crème. Même règle que
-         resolveTheme() : choix explicite stocké ("light"/"dark"), sinon le
-         thème du système. Rien d'autre que data-theme et la couleur de barre
-         d'état ici ; tout le reste revient à applyTheme() dès que l'app
-         démarre. -->
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("grimoire_theme");
-          var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) {
-            document.documentElement.setAttribute("data-theme", "dark");
-            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1c1917");
-          }
-        } catch (e) { /* stockage indisponible : thème clair par défaut */ }
-      })();
-    </script>
     <!-- Écran de démarrage : peint par le navigateur dès le HTML reçu, donc
          avant tout JavaScript (sinon : page blanche le temps de charger le
          bundle). Mêmes couleurs que --parchment/--gold (theme.css), en
          clair et en sombre. Retiré en fondu par dismissSplash()
          (utils/splash.ts) dès que l'app a monté son premier écran. -->
     <style>
-      html { background: #f1e6c8; }
-      html[data-theme="dark"] { background: #1c1917; }
       #splash {
         position: fixed; inset: 0; z-index: 9999;
         display: flex; align-items: center; justify-content: center;
