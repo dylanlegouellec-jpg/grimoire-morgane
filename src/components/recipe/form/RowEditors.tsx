@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useRef, type Dispatch, type SetStateAction } from "react";
 import { Reorder } from "motion/react";
 import { triggerHaptic } from "../../../utils/helpers";
 import { useTranslation } from "../../../contexts/LanguageContext";
@@ -23,6 +23,7 @@ interface RowEditorProps<Row> {
 
 export function IngredientsEditor({ rows, setRows, newId, pressDuration }: RowEditorProps<IngredientRowT>) {
   const { t } = useTranslation();
+  const listRef = useRef<HTMLDivElement | null>(null);
   const addRow = () => {
     triggerHaptic(15);
     setRows((prev) => [...prev, newIngredientRow(newId())]);
@@ -45,9 +46,9 @@ export function IngredientsEditor({ rows, setRows, newId, pressDuration }: RowEd
       <label className="field">
         <span>{t("recipeUi.form.ingredientsLabel")}</span>
       </label>
-      <Reorder.Group as="div" className="ingredient-rows" data-tour="recipe-ingredients" axis="y" values={rows} onReorder={setRows}>
+      <Reorder.Group ref={listRef} as="div" className="ingredient-rows" data-tour="recipe-ingredients" axis="y" values={rows} onReorder={setRows}>
         {rows.map((row) => (
-          <IngredientRow key={row.id} row={row} onUpdateRow={updateRow} onRemoveRow={removeRow} canRemove={rows.length > 1} />
+          <IngredientRow key={row.id} row={row} onUpdateRow={updateRow} onRemoveRow={removeRow} canRemove={rows.length > 1} listRef={listRef} />
         ))}
       </Reorder.Group>
       <button type="button" className="link-btn add-ingredient-btn" data-tour="recipe-add-ingredient" {...addPress}>
@@ -59,6 +60,7 @@ export function IngredientsEditor({ rows, setRows, newId, pressDuration }: RowEd
 
 export function StepsEditor({ rows, setRows, newId, pressDuration }: RowEditorProps<StepRowT>) {
   const { t } = useTranslation();
+  const listRef = useRef<HTMLDivElement | null>(null);
   const addRow = () => {
     triggerHaptic(15);
     setRows((prev) => [...prev, { id: newId(), text: "" }]);
@@ -81,9 +83,9 @@ export function StepsEditor({ rows, setRows, newId, pressDuration }: RowEditorPr
       <label className="field">
         <span>{t("recipeUi.form.stepsLabel")}</span>
       </label>
-      <Reorder.Group as="div" className="step-rows" data-tour="recipe-steps" axis="y" values={rows} onReorder={setRows}>
+      <Reorder.Group ref={listRef} as="div" className="step-rows" data-tour="recipe-steps" axis="y" values={rows} onReorder={setRows}>
         {rows.map((row, idx) => (
-          <StepRow key={row.id} row={row} idx={idx} onUpdateRow={updateRow} onRemoveRow={removeRow} canRemove={rows.length > 1} />
+          <StepRow key={row.id} row={row} idx={idx} onUpdateRow={updateRow} onRemoveRow={removeRow} canRemove={rows.length > 1} listRef={listRef} />
         ))}
       </Reorder.Group>
       <button type="button" className="link-btn add-step-btn" data-tour="recipe-add-step" {...addPress}>

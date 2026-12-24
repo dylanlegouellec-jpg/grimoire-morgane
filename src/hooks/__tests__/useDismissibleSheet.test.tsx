@@ -8,12 +8,14 @@ import useDismissibleSheet from "../useDismissibleSheet";
    la feuille). */
 
 let sheetY = () => 0;
+const onRender = vi.fn();
 
 function Sheet({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const sheet = useDismissibleSheet(onClose, { scrollRef: ref });
   const { y } = sheet;
   useEffect(() => { sheetY = () => y.get(); }, [y]);
+  useEffect(() => { onRender(); });
   const { onTouchStart, onTouchMove, onTouchEnd } = sheet.panHandlers;
   return (
     <div ref={ref} data-testid="sheet" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
@@ -47,6 +49,17 @@ describe("useDismissibleSheet", () => {
     expect(sheetY()).toBe(160);
     end();
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("aucun re-rendu pendant le tirage (les lignes déplaçables prenaient du retard sur la feuille)", () => {
+    const { start, move } = setup();
+    onRender.mockClear();
+    start();
+    move(100, 130);
+    move(100, 180);
+    expect(sheetY()).toBe(80);
+    expect(screen.getByTestId("sheet").style.touchAction).toBe("none");
+    expect(onRender).not.toHaveBeenCalled();
   });
 
   it("contenu déjà descendu : il défile seul, la feuille ne bouge pas, même arrivé en haut", () => {
