@@ -285,10 +285,6 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
         initial={false}
         exit={flightExit ?? MODAL_SHEET_MOTION.exit}
         {...sheet.panHandlers}
-        // Les lignes d'ingrédients/étapes (Reorder.Item) animent leurs changements
-        // de position : elles les mesurent par rapport à la feuille, pas à l'écran.
-        layoutRoot
-        layoutScroll
       >
         <CloseButton onClick={attemptClose} aria-label={t("common.close")} />
         <h2 className="dropcap-title" {...(isEdit ? {} : secretImport)}>

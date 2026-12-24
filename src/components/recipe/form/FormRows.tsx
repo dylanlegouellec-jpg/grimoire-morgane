@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { Reorder, useDragControls } from "motion/react";
 import { triggerHaptic } from "../../../utils/helpers";
 import { useTranslation } from "../../../contexts/LanguageContext";
@@ -32,9 +32,11 @@ interface IngredientRowProps {
   onUpdateRow: (id: string, field: string, value: string) => void;
   onRemoveRow: (id: string) => void;
   canRemove: boolean;
+  /** La liste de la ligne : elle ne peut pas en sortir pendant le glissement. */
+  listRef: RefObject<HTMLDivElement | null>;
 }
 
-export function IngredientRow({ row, onUpdateRow, onRemoveRow, canRemove }: IngredientRowProps) {
+export function IngredientRow({ row, onUpdateRow, onRemoveRow, canRemove, listRef }: IngredientRowProps) {
   const { t } = useTranslation();
   const { unitSettings } = useUnits();
   const dragControls = useDragControls();
@@ -43,7 +45,7 @@ export function IngredientRow({ row, onUpdateRow, onRemoveRow, canRemove }: Ingr
 
   if (row.isSection) {
     return (
-      <Reorder.Item value={row} as="div" className="ingredient-section-row" dragListener={false} dragControls={dragControls} onDragEnd={commitDrag}>
+      <Reorder.Item value={row} as="div" className="ingredient-section-row" dragListener={false} dragControls={dragControls} dragConstraints={listRef} dragElastic={0} onDragEnd={commitDrag}>
         <button type="button" className="row-drag-handle" onPointerDown={startDrag} aria-label={t("recipeUi.form.dragToReorder")}>⠿</button>
         <input
           type="text"
@@ -59,7 +61,7 @@ export function IngredientRow({ row, onUpdateRow, onRemoveRow, canRemove }: Ingr
     );
   }
   return (
-    <Reorder.Item value={row} as="div" className="ingredient-row" dragListener={false} dragControls={dragControls} onDragEnd={commitDrag}>
+    <Reorder.Item value={row} as="div" className="ingredient-row" dragListener={false} dragControls={dragControls} dragConstraints={listRef} dragElastic={0} onDragEnd={commitDrag}>
       <button type="button" className="row-drag-handle" onPointerDown={startDrag} aria-label={t("recipeUi.form.dragToReorder")}>⠿</button>
       {/* Texte + clavier décimal (comme les valeurs nutritionnelles plus bas) :
           avec type="number", « 0,5 » tapé sur iPhone arrivait vide et la
@@ -107,9 +109,11 @@ interface StepRowProps {
   onUpdateRow: (id: string, field: string, value: string) => void;
   onRemoveRow: (id: string) => void;
   canRemove: boolean;
+  /** La liste de la ligne : elle ne peut pas en sortir pendant le glissement. */
+  listRef: RefObject<HTMLDivElement | null>;
 }
 
-export function StepRow({ row, idx, onUpdateRow, onRemoveRow, canRemove }: StepRowProps) {
+export function StepRow({ row, idx, onUpdateRow, onRemoveRow, canRemove, listRef }: StepRowProps) {
   const { t } = useTranslation();
   const dragControls = useDragControls();
   const startDrag = (e: ReactPointerEvent<HTMLButtonElement>) => { triggerHaptic(15); dragControls.start(e); };
@@ -117,7 +121,7 @@ export function StepRow({ row, idx, onUpdateRow, onRemoveRow, canRemove }: StepR
 
   if (row.isSection) {
     return (
-      <Reorder.Item value={row} as="div" className="step-section-row" dragListener={false} dragControls={dragControls} onDragEnd={commitDrag}>
+      <Reorder.Item value={row} as="div" className="step-section-row" dragListener={false} dragControls={dragControls} dragConstraints={listRef} dragElastic={0} onDragEnd={commitDrag}>
         <button type="button" className="row-drag-handle" onPointerDown={startDrag} aria-label={t("recipeUi.form.dragToReorder")}>⠿</button>
         <input
           type="text"
@@ -133,7 +137,7 @@ export function StepRow({ row, idx, onUpdateRow, onRemoveRow, canRemove }: StepR
     );
   }
   return (
-    <Reorder.Item value={row} as="div" className="step-row" dragListener={false} dragControls={dragControls} onDragEnd={commitDrag}>
+    <Reorder.Item value={row} as="div" className="step-row" dragListener={false} dragControls={dragControls} dragConstraints={listRef} dragElastic={0} onDragEnd={commitDrag}>
       <button type="button" className="row-drag-handle" onPointerDown={startDrag} aria-label={t("recipeUi.form.dragToReorder")}>⠿</button>
       <span className="step-row-num">{idx + 1}</span>
       <input

@@ -112,7 +112,7 @@ export default function RecipeDetail({ recipe, onClose, onCook, onEdit, shareTex
     reducedMotion: prefersReducedMotion,
     // « Tirer pour fermer » déjà en cours (son drapeau touch-action) — pas
     // `sheet.y`, que l'animation d'entrée de la feuille anime aussi.
-    isBlocked: () => sheet.panHandlers.style.touchAction === "none",
+    isBlocked: () => sheet.isPulling(),
   });
   // Nouvelle page affichée : on la reprend en haut, et la feuille revient à
   // plat (avant d'être peinte : la page découverte dessous était déjà

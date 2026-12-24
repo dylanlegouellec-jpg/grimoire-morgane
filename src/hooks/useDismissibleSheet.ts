@@ -100,11 +100,15 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
   // modale même si la distance totale tirée reste sous le seuil.
   const prevSampleRef = useRef<{ y: number; time: number }>({ y: 0, time: 0 });
   const lastSampleRef = useRef<{ y: number; time: number }>({ y: 0, time: 0 });
-  // Seul bout d'état React de ce hook : un SEUL re-rendu au moment où le
-  // tirage bascule confirmé/non confirmé (pour faire suivre `touch-action`,
-  // voir le commentaire de tête) — jamais à chaque pixel, `y` (MotionValue)
-  // s'en charge sans re-rendu.
-  const [isDragging, setIsDragging] = useState(false);
+  // `touch-action` posé directement sur l'élément, PAS via un état React : un
+  // re-rendu au début du tirage faisait croire aux lignes déplaçables
+  // (Reorder.Item, animées à chaque changement de position) qu'elles avaient
+  // bougé avec la feuille, elles la suivaient alors avec 20 à 40 px de retard.
+  const sheetElRef = useRef<HTMLElement | null>(null);
+  const setDragging = (dragging: boolean) => {
+    draggingRef.current = dragging;
+    if (sheetElRef.current) sheetElRef.current.style.touchAction = dragging ? "none" : "";
+  };
   // Fermée en tirant : sortie tout droit vers le bas (pulledSheetExit). Si la
   // feuille est finalement restée (modifications non enregistrées à confirmer),
   // elle revient en place ; le court délai laisse le parent la retirer.
@@ -167,8 +171,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
   const reset = () => {
     startYRef.current = null;
     ownerRef.current = "undecided";
-    draggingRef.current = false;
-    setIsDragging(false);
+    setDragging(false);
   };
 
   const handleTouchStart = (event: TouchEvent) => {
@@ -178,6 +181,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
     // Fenêtre ouverte PAR-DESSUS (portail) : React fait remonter ses touchers
     // jusqu'ici, mais ce geste ne concerne pas cette feuille.
     if (!event.currentTarget.contains(event.target as Node)) return;
+    sheetElRef.current = event.currentTarget as HTMLElement;
     startXRef.current = t.clientX;
     startYRef.current = t.clientY;
     ownerRef.current = "undecided";
@@ -205,8 +209,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
         recordSample(t.clientY);
         return;
       }
-      draggingRef.current = true;
-      setIsDragging(true);
+      setDragging(true);
     }
 
     if (!atScrollTop()) {
@@ -256,6 +259,10 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
       // Pas d'animation manuelle ici : `onDismiss` retire ce composant de son
       // parent, et son `exit` (pulledSheetExit) prend le relais en repartant de
       // LA VALEUR ACTUELLE de `y`, puisque c'est la même MotionValue.
+      // Lâchée en plein mouvement, la dernière position n'est pas encore à
+      // l'écran : posée tout de suite, sinon le re-rendu de la fermeture
+      // redonne aux lignes déplaçables le retard décrit à `setDragging`.
+      if (sheetElRef.current) sheetElRef.current.style.transform = `translateY(${distance}px)`;
       setPulledAway(true);
       onDismiss();
     } else {
@@ -273,7 +280,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
       onTouchMove: handleTouchMove,
       onTouchEnd: handleTouchEnd,
       onTouchCancel: handleTouchEnd,
-      style: { y, touchAction: isDragging ? "none" : undefined },
+      style: { y },
       ...(pulledAway ? { exit: pulledSheetExit() } : {}),
     },
     // Optionnel — à étaler sur un <motion.div> ENVELOPPANT le contenu
@@ -281,5 +288,7 @@ export default function useDismissibleSheet(onDismiss: () => void, { scrollRef, 
     // contenu pendant le tirage. Ignoré (mais inoffensif) si non utilisé.
     contentStyle: { opacity: contentOpacity },
     y,
+    /** Vrai pendant un tirage confirmé (à lire dans un geste, pas au rendu). */
+    isPulling: () => draggingRef.current,
   };
 }
