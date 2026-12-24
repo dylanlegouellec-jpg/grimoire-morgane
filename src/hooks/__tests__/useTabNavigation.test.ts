@@ -18,13 +18,4 @@ describe("useTabNavigation", () => {
     act(() => { vi.advanceTimersByTime(TAB_EXIT_MS + 5); });
     expect(result.current.shownTab).toBe("courses");
   });
-
-  it("glisse depuis la droite vers un onglet plus à droite, depuis la gauche sinon", () => {
-    const ref = { current: null };
-    const { result } = renderHook(() => useTabNavigation(ref));
-    act(() => result.current.changeTab("courses"));
-    expect(result.current.tabSlideStyle).toEqual({ "--tab-slide": "18px" });
-    act(() => result.current.changeTab("plan"));
-    expect(result.current.tabSlideStyle).toEqual({ "--tab-slide": "-18px" });
-  });
 });

@@ -133,3 +133,8 @@ export function nutritionFromRecipe(recipe: Recipe | null | undefined): Nutritio
     fat: recipe?.fat || "",
   };
 }
+
+// Même recette coupée en plus ou moins de portions : `ratio` = anciennes / nouvelles.
+export function scalePerServing(value: number | null, ratio: number, decimals = 1): number | null {
+  return value == null || ratio === 1 ? value : Number((value * ratio).toFixed(decimals));
+}

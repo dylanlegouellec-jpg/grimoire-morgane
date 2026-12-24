@@ -54,8 +54,7 @@ export const TAB_EXIT_DURATION_S = 0.16;
 export const TAB_EXIT_MS = Math.round(TAB_EXIT_DURATION_S * 1000) + 10;
 
 // --- Glissements entre vues -------------------------------------------
-// Bascule Foyer/Personnel (Planning, Courses) : même durée/courbe que le
-// glissement entre onglets principaux (.tab-transition, shell.css).
+// Bascule Foyer/Personnel (Planning, Courses).
 export const SCOPE_SWITCH_DURATION_S = 0.24;
 export const SCOPE_SWITCH_SLIDE_PX = 14;
 

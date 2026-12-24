@@ -1,4 +1,4 @@
-import { Activity, useEffect, useRef, useState, lazy, Suspense } from "react";
+import { Activity, useEffect, useRef, useState, lazy, Suspense, startTransition } from "react";
 import { AnimatePresence } from "motion/react";
 import { Wand2 } from "lucide-react";
 
@@ -175,10 +175,16 @@ export default function AppShell({
     setRecipeSort(next as RecipeSort);
     storeRecipeSort(next as RecipeSort);
   };
-  const { tab, shownTab, tabExiting, tabSlideStyle, changeTab } = useTabNavigation(appContentRef);
+  const { tab, shownTab, tabExiting, changeTab } = useTabNavigation(appContentRef);
   // Onglets déjà affichés au moins une fois : gardés en mémoire (<Activity>).
   const [visitedTabs, setVisitedTabs] = useState(() => new Set([shownTab]));
   if (!visitedTabs.has(shownTab)) setVisitedTabs(new Set([...visitedTabs, shownTab]));
+  // Les autres onglets se préparent, cachés, peu après le lancement : au premier
+  // passage, la baguette de chargement s'affichait un tiers de seconde.
+  useEffect(() => {
+    const timer = setTimeout(() => startTransition(() => setVisitedTabs(new Set(TABS.map(({ key }) => key)))), 3000);
+    return () => clearTimeout(timer);
+  }, []);
   const [filter, setFilter] = useState("tout");
   const [search, setSearch] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -377,7 +383,6 @@ export default function AppShell({
       <TabBars
         shownTab={shownTab}
         tabExiting={tabExiting}
-        tabSlideStyle={tabSlideStyle}
         search={search}
         onSearchChange={setSearch}
         filter={filter}
@@ -417,19 +422,12 @@ export default function AppShell({
             ouvert n'est pas monté (chargement à la demande conservé).
             Un ErrorBoundary par onglet : une erreur n'emporte que son propre
             contenu (en-tête/filtres/nav basse restent utilisables).
-            Glissement horizontal léger à l'arrivée (voir .tab-transition,
-            shell.css) — "left"/opacity, jamais "transform" : plusieurs
-            onglets contiennent un élément position:fixed propre (.fab en
-            Recettes, .planning-reorder-banner en Planification) qui
-            deviendrait sinon ancré à CE calque le temps de l'animation
-            plutôt qu'au vrai viewport. Réafficher un onglet caché (display:
-            none -> visible) relance cette animation d'entrée d'elle-même. */}
+            Simple fondu à l'arrivée (voir .tab-transition, shell.css). */}
         {TABS.filter(({ key }) => visitedTabs.has(key)).map(({ key }) => (
           <Activity key={key} mode={shownTab === key ? "visible" : "hidden"}>
             <ErrorBoundary compact>
               <div
                 className={`tab-transition${shownTab === key && tabExiting ? " tab-exit" : ""}`}
-                style={tabSlideStyle}
               >
                 {key === "recettes" && (
           <RecipesView

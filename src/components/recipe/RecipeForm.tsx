@@ -20,7 +20,7 @@ import {
   ingredientRowsFromRecipe,
   ingredientsFromRows,
   makeRowIdFactory,
-  nutritionFromRecipe,
+  nutritionFromRecipe, scalePerServing,
   rowsSnapshot,
   stepRowsFromRecipe,
   stepsFromRows,
@@ -140,6 +140,10 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
     onClose();
   }, [closeRequested, onClose]);
 
+  // Valeurs et ingrédients de départ : voir perServing() à l'enregistrement.
+  const [initialNutrition] = useState(() => JSON.stringify(nutrition));
+  const [initialIngredients] = useState(() => JSON.stringify(ingredientsFromRows(ingredientRows)));
+
   // État "modifié" (dirty) : compare un instantané JSON des champs
   // pertinents à leur valeur au tout premier rendu (voir rowsSnapshot).
   const buildSnapshot = () =>
@@ -192,6 +196,11 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
     const ingredients = ingredientsFromRows(ingredientRows);
     const steps = stepsFromRows(stepRows);
     const toNumberOrNull = (v: string | number): number | null => (v !== "" && !Number.isNaN(Number(v)) ? Number(v) : null);
+    // Seul le nombre de portions a changé (8 parts -> 10) : la même recette est
+    // coupée autrement, les valeurs PAR PORTION suivent.
+    const sameContent = isEdit && JSON.stringify(nutrition) === initialNutrition && JSON.stringify(ingredients) === initialIngredients;
+    const portionRatio = sameContent && initialRecipe!.servings > 0 ? initialRecipe!.servings / (Number(servings) || 4) : 1;
+    const perServing = (v: string | number, decimals = 1) => scalePerServing(toNumberOrNull(v), portionRatio, decimals);
     const titleChanged = isEdit && initialRecipe!.title !== title.trim();
     const illustrationKey =
       isEdit && initialRecipe!.illustrationKey && !titleChanged
@@ -221,10 +230,10 @@ export default function RecipeForm({ onClose, onSave, onDelete, initialRecipe, p
       time: Number(time) || 30,
       servings: Number(servings) || 4,
       servingsUnit,
-      carbs: toNumberOrNull(nutrition.carbs),
-      calories: toNumberOrNull(nutrition.calories),
-      protein: toNumberOrNull(nutrition.protein),
-      fat: toNumberOrNull(nutrition.fat),
+      carbs: perServing(nutrition.carbs),
+      calories: perServing(nutrition.calories, 0),
+      protein: perServing(nutrition.protein),
+      fat: perServing(nutrition.fat),
       notes: notes.trim() || null,
       illustrationKey,
       favorite: isEdit ? !!initialRecipe!.favorite : false,

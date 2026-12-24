@@ -1,4 +1,4 @@
-import type { CSSProperties, Dispatch, SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { motion } from "motion/react";
 import { Heart, Search } from "lucide-react";
 import { FILTERS } from "../constants";
@@ -22,7 +22,6 @@ import HapticTap from "../components/common/HapticTap";
 interface TabBarsProps {
   shownTab: string;
   tabExiting: boolean;
-  tabSlideStyle: CSSProperties;
   search: string;
   onSearchChange: (value: string) => void;
   filter: string;
@@ -36,7 +35,6 @@ interface TabBarsProps {
 export default function TabBars({
   shownTab,
   tabExiting,
-  tabSlideStyle,
   search,
   onSearchChange,
   filter,
@@ -52,7 +50,6 @@ export default function TabBars({
     <div
       key={shownTab}
       className={`tab-bars tab-transition${tabExiting ? " tab-exit" : ""}`}
-      style={tabSlideStyle}
     >
       {shownTab === "recettes" && (
         <>

@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, RefObject } from "react";
+import type { RefObject } from "react";
 import { useReducedMotion } from "motion/react";
-import { TABS } from "../constants";
 import { TAB_EXIT_MS } from "../constants/motion";
 import useExitThenSwitch from "./useExitThenSwitch";
 
 /* ------------------------------------------------------------------ */
 /*  Navigation entre les onglets de l'écran principal (AppShell) :       */
-/*  onglet demandé et onglet affiché (sortie en fondu puis entrée), sens  */
-/*  du glissement, retour en haut de page à la bascule, et préchargement   */
+/*  onglet demandé et onglet affiché (sortie en fondu puis entrée), retour en haut de page à la bascule, et préchargement   */
 /*  des onglets chargés à la demande. Sorti d'AppShell.tsx tel quel.        */
 /* ------------------------------------------------------------------ */
 export default function useTabNavigation(appContentRef: RefObject<HTMLElement | null>) {
@@ -60,18 +58,6 @@ export default function useTabNavigation(appContentRef: RefObject<HTMLElement | 
     }, 1500);
     return () => clearTimeout(timer);
   }, []);
-  // Sens du glissement entre onglets (voir .tab-transition et --tab-slide, shell.css) —
-  // "avant" quand on va vers un onglet plus à droite dans la nav (Recettes
-  // -> Plan -> Mon Frigo -> Courses), "arrière" sinon. Recalculé à CHAQUE
-  // changement d'onglet (bouton de nav ou redirection programmatique comme
-  // "Envoyer vers la liste de courses" depuis Planification), jamais figé
-  // une fois pour toutes : `changeTab` est le seul point d'entrée qui
-  // touche `tab`, pour que ce calcul ne puisse pas être oublié à un
-  // endroit et pas un autre.
-  const [tabDirection, setTabDirection] = useState<"forward" | "backward">("forward");
-  // Décalage de départ de l'entrée (voir --tab-slide, shell.css), commun au
-  // contenu de l'onglet ET à ses barres de recherche/filtres.
-  const tabSlideStyle = { "--tab-slide": tabDirection === "forward" ? "18px" : "-18px" } as CSSProperties;
   const changeTab = useCallback((nextKey: string) => {
     if (nextKey !== shownTabRef.current) {
       scrollPositionsRef.current[shownTabRef.current] = {
@@ -79,14 +65,8 @@ export default function useTabNavigation(appContentRef: RefObject<HTMLElement | 
         content: appContentRef.current ? appContentRef.current.scrollTop : 0,
       };
     }
-    setTab((prevKey) => {
-      if (nextKey === prevKey) return prevKey;
-      const prevIndex = TABS.findIndex((tb) => tb.key === prevKey);
-      const nextIndex = TABS.findIndex((tb) => tb.key === nextKey);
-      setTabDirection(nextIndex >= prevIndex ? "forward" : "backward");
-      return nextKey;
-    });
+    setTab(nextKey);
   }, [appContentRef]);
 
-  return { tab, shownTab, tabExiting, tabSlideStyle, changeTab };
+  return { tab, shownTab, tabExiting, changeTab };
 }
