@@ -80,22 +80,19 @@
 .ios-group .settings-row + .settings-row { border-top: 1px solid var(--line); }
 
 /* --- Contrôle segmenté (Thème, Langue, appui long, taille de texte) --- */
-.segmented { display: flex; background: var(--surface-strong); border-radius: 10px; padding: 3px; gap: 2px; }
+.segmented { position: relative; display: flex; background: var(--surface-strong); border-radius: 10px; padding: 3px; gap: 2px; }
 .segmented-btn {
-  position: relative; z-index: 0; /* confine .segmented-pill (z-index négatif, voir plus bas) à CE bouton */
+  position: relative; z-index: 0; /* au-dessus de .segmented-pill */
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
   border: none; background: none; padding: 8px 4px; border-radius: 8px;
   font-family: 'EB Garamond', serif; font-size: 0.85rem; color: var(--ink-soft); cursor: pointer;
   transition: color 0.15s ease;
 }
 .segmented-btn.active { color: var(--ink); font-weight: 600; }
-/* Fond glissant de l'option active — Framer Motion layoutId (voir
-   SegmentedControl.jsx) : un enfant plutôt qu'un ancien fond+ombre posés
-   directement sur .segmented-btn.active, pour que le MÊME élément anime sa
-   position d'une option à l'autre au lieu de simplement apparaître/
-   disparaître sur chacune. */
+/* Fond glissant de l'option active : placé et dimensionné par NavPill.tsx
+   (premier enfant, donc peint sous les boutons). */
 .segmented-pill {
-  position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
   background: var(--parchment); box-shadow: 0 1px 3px var(--card-shadow);
 }
 /* Variante compacte (voir SegmentedControl.jsx, prop "compact") : largeur

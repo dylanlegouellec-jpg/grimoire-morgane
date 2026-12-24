@@ -10,7 +10,7 @@ import { SPRING_PILL } from "../../constants/motion";
 /*  avant, un layoutId Framer mesurait la page, et si elle défilait    */
 /*  pendant le changement d'onglet (position retrouvée, retour en      */
 /*  haut), la pastille revenait de très haut ou très bas en rebondissant */
-/*  verticalement.                                                      */
+/*  verticalement. Sert aussi aux contrôles segmentés (SegmentedControl). */
 /* ------------------------------------------------------------------ */
 
 interface PillBox {
@@ -21,7 +21,7 @@ interface PillBox {
   radius: string;
 }
 
-export default function NavPill({ nav, activeKey }: { nav: HTMLElement | null; activeKey: string }) {
+export default function NavPill({ nav, activeKey, className = "nav-pill" }: { nav: HTMLElement | null; activeKey: string; className?: string }) {
   const [box, setBox] = useState<PillBox | null>(null);
 
   useLayoutEffect(() => {
@@ -47,7 +47,7 @@ export default function NavPill({ nav, activeKey }: { nav: HTMLElement | null; a
   if (!box) return null;
   return (
     <motion.span
-      className="nav-pill"
+      className={className}
       aria-hidden="true"
       initial={false}
       animate={{ x: box.x, y: box.y, width: box.width, height: box.height }}
