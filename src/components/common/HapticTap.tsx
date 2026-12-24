@@ -8,6 +8,10 @@ import { markNativeTick, needsNativeSwitchHaptics, subscribeHapticSetting } from
 /*  encore réagir le Taptic Engine. On recouvre donc le bouton d'un         */
 /*  <input switch> transparent (voir .haptic-tap, a11y.css) ; son clic       */
 /*  remonte normalement jusqu'au onClick du bouton, une seule fois.           */
+/*  L'attribut `switch` n'est posé qu'AU MOMENT DU CLIC (mousedown) : un     */
+/*  interrupteur capte le doigt dès qu'il reste posé 200 ms et bloque alors   */
+/*  tout défilement lent (réglages figés). Simple case à cocher pendant le     */
+/*  toucher, elle laisse la page défiler.                                        */
 /*  Ne rend RIEN hors iPhone (Android vibre via triggerHaptic) ni quand le    */
 /*  réglage « Retour tactile » est coupé.                                      */
 /*  Ne pas mettre dans un bouton type="submit" ni dans un lien : le clic        */
@@ -25,6 +29,7 @@ export default function HapticTap() {
   if (!enabled) return null;
 
   const onTouchStart = (e: TouchEvent) => {
+    e.currentTarget.removeAttribute("switch");
     const p = e.touches[0];
     start.current = p ? { x: p.clientX, y: p.clientY } : null;
     moved.current = false;
@@ -34,25 +39,26 @@ export default function HapticTap() {
     if (!p || !start.current) return;
     if (Math.hypot(p.clientX - start.current.x, p.clientY - start.current.y) > MOVE_TOLERANCE_PX) moved.current = true;
   };
-  const onClick = (e: MouseEvent) => {
+  const onClick = (e: MouseEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    setTimeout(() => input.removeAttribute("switch"), 0);
     if (moved.current) {
       moved.current = false;
       e.stopPropagation();
       return;
     }
-    markNativeTick();
+    if (input.hasAttribute("switch")) markNativeTick();
   };
 
   return (
     <input
       type="checkbox"
-      // Attribut propre à Safari, inconnu des types React.
-      {...{ switch: "" }}
       className="haptic-tap"
       aria-hidden="true"
       tabIndex={-1}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
+      onMouseDown={(e) => e.currentTarget.setAttribute("switch", "")}
       onClick={onClick}
       // Ne doit jamais passer pour une modification du formulaire autour.
       onChange={(e) => e.stopPropagation()}

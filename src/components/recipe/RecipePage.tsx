@@ -148,6 +148,26 @@ function DetailHero({ recipe, scrollRef, heroTreatment, showNutriscore, nutri, m
   );
 }
 
+/** Valeurs par portion, en une ligne discrète ; seulement celles qui sont connues. */
+function NutritionLine({ recipe }: { recipe: Recipe }) {
+  const { language, t } = useTranslation();
+  const show = (key: string, value: number | null | undefined) =>
+    value == null ? null : t(`recipeUi.detail.${key}`, { value: Math.round(Number(value)) });
+  const parts = [
+    show("kcal", recipe.calories),
+    show("proteinShort", recipe.protein),
+    show("carbsShort", recipe.carbs),
+    show("fatShort", recipe.fat),
+  ].filter(Boolean);
+  if (!recipe.calories) return null;
+  const unit = unitWord(1, recipe.servingsUnit, language);
+  return (
+    <p className="nutrition-line">
+      {unit ? t("recipeUi.detail.perUnit", { unit }) : t("recipeUi.detail.perServing")} : {parts.join(" · ")}
+    </p>
+  );
+}
+
 interface RecipePageProps {
   recipe: Recipe;
   servings: number;
@@ -225,6 +245,7 @@ export default function RecipePage({
             <span className="carbs-badge"><CategoryIcon emoji="🍞" icon={Wheat} size={13} /> {t("recipeUi.detail.carbs", { value: Math.round(recipe.carbs * servings) })}</span>
           ) : null}
         </div>
+        <NutritionLine recipe={recipe} />
         <div className="portions-adjuster">
           <span>{servingsWord ? <Utensils size={14} /> : <Users size={14} />} {t("recipeUi.detail.servings")}</span>
           <div className={`portions-stepper${servingsWord ? " portions-stepper--unit" : ""}`}>
