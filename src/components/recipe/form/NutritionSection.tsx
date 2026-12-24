@@ -22,11 +22,13 @@ interface NutritionSectionProps {
   onChange: (values: NutritionValues) => void;
   /** Ingrédients actuels du formulaire et nombre de parts, pour l'estimation en ligne. */
   getEstimateInput: () => { ingredients: Parameters<typeof estimateNutritionOnline>[0]; servings: number };
+  /** Valeurs venues de l'estimation (et non tapées à la main). */
+  onEstimated?: (values: NutritionValues) => void;
   /** Libellé du bouton dépliant ; absent = « Valeurs nutritionnelles (par portion) ». */
   toggleLabel?: string;
 }
 
-export default function NutritionSection({ values, onChange, getEstimateInput, toggleLabel }: NutritionSectionProps) {
+export default function NutritionSection({ values, onChange, getEstimateInput, onEstimated, toggleLabel }: NutritionSectionProps) {
   const { t } = useTranslation();
   // Repliée par défaut, sauf si la recette a déjà au moins une valeur
   // nutritionnelle renseignée (édition) — pas de raison de la cacher dans
@@ -47,7 +49,9 @@ export default function NutritionSection({ values, onChange, getEstimateInput, t
         setError(t("recipeUi.form.nutritionEstimateError"));
         return;
       }
-      onChange({ calories: result.calories, protein: result.protein, carbs: result.carbs, fat: result.fat });
+      const estimated = { calories: result.calories, protein: result.protein, carbs: result.carbs, fat: result.fat };
+      onChange(estimated);
+      onEstimated?.(estimated);
     } finally {
       setEstimating(false);
     }

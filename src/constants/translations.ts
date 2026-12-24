@@ -1068,6 +1068,11 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
       saveFailed: "Impossible d'enregistrer les unités — réessaie plus tard.",
       syncField: "les unités des ingrédients",
     },
+    servingsEstimate: {
+      action: "Estimer les parts",
+      missing: "Ajoute d'abord les ingrédients avec leurs quantités, puis réessaie.",
+      done: "Estimation d'après le poids des ingrédients et le nom de la recette : ajuste si besoin.",
+    },
     servingsUnit: {
       value: "{count} {unit}",
       scaledFor: "(ajustés pour {text})",
@@ -2153,6 +2158,11 @@ export const translations: Record<"fr" | "en", TranslationTree> = {
       },
       saveFailed: "Couldn't save the units — try again later.",
       syncField: "the ingredient units",
+    },
+    servingsEstimate: {
+      action: "Estimate servings",
+      missing: "Add the ingredients with their quantities first, then try again.",
+      done: "Estimated from the ingredient weights and the recipe name: adjust if needed.",
     },
     servingsUnit: {
       value: "{count} {unit}",
