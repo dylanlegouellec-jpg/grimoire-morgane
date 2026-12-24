@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { FILTERS } from "../constants";
+import { nudgeX } from "./useEdgeBounce";
 
 /* ------------------------------------------------------------------ */
 /*  Balayage horizontal sur l'onglet Recettes : passe au filtre voisin    */
@@ -76,7 +77,8 @@ export default function useFilterSwipe(
       const next = dx < 0
         ? Math.min(filterIndexRef.current + 1, FILTERS.length - 1)
         : Math.max(filterIndexRef.current - 1, 0);
-      setFilter(FILTERS[next].key);
+      if (next === filterIndexRef.current) nudgeX(node, dx < 0 ? -1 : 1); // premier/dernier filtre : petit rebond
+      else setFilter(FILTERS[next].key);
     };
     const opts = { passive: true };
     node.addEventListener("touchstart", handleTouchStart, opts);

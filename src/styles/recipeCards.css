@@ -167,6 +167,7 @@
 /* Thème sombre : texte plus lisible (contraste d'au moins 4,5). */
 [data-theme="dark"] .chip-sucre { background: #7a5689; }
 [data-theme="dark"] .chip-sale { background: #a34a50; }
+.nutrition-line { margin: -4px 0 10px; font-size: 0.78rem; line-height: 1.35; color: var(--ink-soft); }
 [data-theme="dark"] .carbs-badge { color: var(--gold-light); }
 
 .nutri-badge {

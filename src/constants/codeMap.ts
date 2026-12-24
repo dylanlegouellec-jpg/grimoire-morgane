@@ -255,6 +255,8 @@ export const CODE_DOCS: Record<string, string> = {
     "Empêche l'écran de s'éteindre pendant le mode cuisine, et redemande le verrou quand on revient sur l'app. Sans effet si le navigateur ne sait pas le faire.",
   "src/hooks/useTabNavigation.ts":
     "La navigation entre les onglets de l'écran principal : onglet demandé et onglet affiché (le contenu sort en fondu avant que le nouveau n'entre), sens du glissement, retour en haut de page, préchargement des onglets.",
+  "src/hooks/useEdgeBounce.ts":
+    "L'effet de rebond : la page suit un peu le doigt puis revient quand on arrive tout en haut ou tout en bas, et un petit à-coup de côté au premier ou au dernier filtre.",
   "src/hooks/useFilterSwipe.ts":
     "Le balayage horizontal sur l'onglet Recettes, qui passe au filtre voisin (Tout, Salé, Sucré) sans se déclencher pendant un simple défilement.",
   "src/hooks/useLastSync.ts":
@@ -330,8 +332,10 @@ export const CODE_DOCS: Record<string, string> = {
     "Lit et écrit les préférences gardées sur l'appareil : durée de l'appui long, badge Nutri-Score, taille du texte, opacité de la barre, langue, style des icônes, tutoriel terminé… Applique aussi certaines sur la page.",
   "src/utils/notifications.ts":
     "Les notifications locales (fin d'un minuteur du mode cuisine) : demande de permission et affichage.",
+  "src/utils/foodFacts.ts":
+    "La table des aliments (valeurs pour 100 g), le poids des ingrédients et le barème du Nutri-Score : source unique des calories et des notes, dans l'app comme sur le serveur.",
   "src/utils/nutriscore.ts":
-    "Une estimation locale du Nutri-Score, par heuristique et sans réseau, et les couleurs des notes de A à E. Sert quand la vraie note du serveur n'existe pas encore.",
+    "Le Nutri-Score calculé dans l'app, sans réseau, avec la même table et le même barème que le serveur, et les couleurs des notes de A à E.",
   "src/utils/nutriscoreClient.ts":
     "Appelle la fonction serveur qui calcule le vrai Nutri-Score d'une recette, une seule fois à sa création ou à sa modification.",
   "src/utils/nutritionClient.ts":
@@ -680,10 +684,12 @@ export const CODE_DOCS: Record<string, string> = {
     "Fonction serveur : récupère la légende publique d'un post Instagram ou TikTok à partir de son lien (TikTok par son API oEmbed, Instagram en lecture best-effort). Sans IA : le texte est renvoyé tel quel pour être recopié dans une recette.",
   "api/generate-illustration.ts":
     "Fonction serveur : génère une illustration de recette avec un service d'IA, en gardant la clé d'API côté serveur.",
+  "api/_openFoodFacts.ts":
+    "Partagé par les deux fonctions de nutrition : cherche sur Open Food Facts les ingrédients absents de la table locale, avec un cache et un disjoncteur en mémoire.",
   "api/nutriscore.ts":
-    "Fonction serveur : calcule le Nutri-Score (de A à E) d'une recette en interrogeant Open Food Facts, avec un cache et un disjoncteur en mémoire. Appelée une seule fois, à la création ou à la modification d'une recette.",
+    "Fonction serveur : calcule le Nutri-Score (de A à E) d'une recette avec la table des aliments et le barème officiel. Appelée une seule fois, à la création ou à la modification d'une recette.",
   "api/nutrition-estimate.ts":
-    "Fonction serveur : estime calories, protéines, glucides et lipides par portion en additionnant le profil nutritionnel de chaque ingrédient (Open Food Facts), à la demande.",
+    "Fonction serveur : estime calories, protéines, glucides et lipides par portion en additionnant les ingrédients (table des aliments), à la demande.",
   "supabase/README.md":
     "Explique à quoi servent les migrations SQL (garder dans Git les changements de base appliqués à la main), leur convention de nommage, et comment obtenir un instantané complet avec la CLI Supabase.",
   "supabase/migrations/20260922160000_enable_rls_recipes_shopping_lists.sql":

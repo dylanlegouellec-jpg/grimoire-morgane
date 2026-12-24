@@ -105,6 +105,7 @@ describe("interrupteur transparent des boutons (HapticTap)", () => {
   it("iPhone : le bouton réagit une seule fois, sans second clic par programme", async () => {
     const { tap, onClick, onChange, fireEvent } = await renderButton(IPHONE_18, { activation: true });
     const clicked = spyLabelClicks();
+    fireEvent.mouseDown(tap()!); // l'interrupteur n'existe qu'à partir du clic
     expect(tap()?.hasAttribute("switch")).toBe(true);
     fireEvent.click(tap()!);
     expect(onClick).toHaveBeenCalledTimes(1);
