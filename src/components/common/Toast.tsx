@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from "motion/react";
+import { TOAST_MOTION } from "../../constants/motion";
 import type { ToastState } from "../../hooks/useToast";
 
 interface ToastProps {
@@ -9,8 +11,9 @@ interface ToastProps {
 export default function Toast({ toast, onHide }: ToastProps) {
   return (
     <div role="status" aria-live="polite">
+      <AnimatePresence>
       {toast && (
-        <div className={`toast${toast.action ? " toast-with-action" : ""}`}>
+        <motion.div className={`toast${toast.action ? " toast-with-action" : ""}`} {...TOAST_MOTION}>
           <span>{toast.message}</span>
           {toast.action && (
             <button
@@ -24,8 +27,9 @@ export default function Toast({ toast, onHide }: ToastProps) {
               {toast.action.label}
             </button>
           )}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }
