@@ -66,6 +66,15 @@ interface FadeMotion {
   transition: { duration: number };
 }
 
+// Message éphémère (Toast.tsx) : simple fondu à l'arrivée comme au départ.
+// Seulement l'opacité, car le CSS centre le message avec `transform`.
+export const TOAST_MOTION: FadeMotion = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, pointerEvents: "auto" },
+  exit: { opacity: 0, pointerEvents: "none" },
+  transition: { duration: 0.35 },
+};
+
 // Fond assombri derrière la feuille — simple fondu, pas de ressort (un
 // fond qui "rebondit" n'aurait aucun sens visuel).
 // pointerEvents "none" dès le DÉBUT de la sortie (valeur non animable,

@@ -83,7 +83,12 @@
   font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.5px;
   padding: 10px 18px; border-radius: 999px; border: 1px solid var(--gold);
   box-shadow: 0 6px 16px rgba(0,0,0,0.3); z-index: 70; text-align: center;
-  animation: fadeIn 0.25s ease;
+  max-width: calc(100vw - 32px);
+}
+/* Téléphone tenu droit : au-dessus du bouton « + » (.fab, 112px + 52px de
+   haut), sinon un message un peu long venait se coller à lui. */
+@media (orientation: portrait) {
+  .toast { bottom: 178px; }
 }
 
 /* Toast avec action (« Annuler » après une suppression, voir hooks/useToast.ts). */
