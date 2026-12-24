@@ -13,6 +13,7 @@ import { warmFullPhoto } from "../../utils/imageCache";
 import RecipeOptionsModal from "../common/RecipeOptionsModal";
 import type { Recipe } from "../../hooks/useRecipes";
 import type { NutriscoreGrade } from "../../utils/nutriscoreClient";
+import HapticTap from "../common/HapticTap";
 import { useSealedPulse } from "./form/createAnimations";
 import { CARD_ENTER_DURATION_S, CARD_EXIT_DURATION_S, EASE_IN, EASE_OUT, SPRING_SHEET } from "../../constants/motion";
 
@@ -236,6 +237,10 @@ function RecipeCard({
             transition={closing ? SPRING_SHEET : NO_MORPH}
           >
             <DishArt recipe={recipe} size="thumb" />
+            {/* Vibration de l'iPhone : une zone sur la photo (sous le cœur,
+                qui a la sienne) et une sur le texte, pas une seule sur toute
+                la carte, qui recouvrirait le cœur. */}
+            <HapticTap />
             <button
               type="button"
               className={`fav-btn ${recipe.favorite ? "active" : ""}`}
@@ -248,6 +253,7 @@ function RecipeCard({
               aria-pressed={recipe.favorite}
             >
               <Heart size={16} fill={recipe.favorite ? "currentColor" : "none"} />
+              <HapticTap />
             </button>
           </motion.div>
           <div className="card-body">
@@ -267,6 +273,7 @@ function RecipeCard({
                 ? <span className="card-servings-unit"><Utensils size={13} /> <span>{unitServings}</span></span>
                 : <span><Users size={13} /> {recipe.servings}</span>}
             </div>
+            <HapticTap />
           </div>
         </div>
       </div>

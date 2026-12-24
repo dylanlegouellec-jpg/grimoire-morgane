@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { triggerHapticFeedback } from "../utils/haptics";
+import { triggerHaptic, triggerHapticFeedback } from "../utils/haptics";
 import type { MouseEvent as ReactMouseEvent } from "react";
 
 // Couvre à la fois un vrai TouchEvent natif (addEventListener ci-dessous) et
@@ -66,6 +66,7 @@ export default function useLongPress<T extends HTMLElement = HTMLElement>(onLong
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visualTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fired = useRef(false);
+  const felt = useRef(false);
   const startPos = useRef<{ x: number; y: number } | null>(null);
   const startScrollY = useRef(0);
   const [pressState, setPressState] = useState<PressState>("idle");
@@ -119,7 +120,7 @@ export default function useLongPress<T extends HTMLElement = HTMLElement>(onLong
       }
       fired.current = true;
       setPressState("fired");
-      triggerHapticFeedback(currentTarget as Element | null, 20);
+      felt.current = triggerHapticFeedback(currentTarget as Element | null, 20);
       onLongPressRef.current();
     }, pressDurationRef.current);
   }, [cancel]);
@@ -136,6 +137,9 @@ export default function useLongPress<T extends HTMLElement = HTMLElement>(onLong
   // fenêtre qui vient de s'ouvrir, et la refermait aussitôt.
   const end = useCallback((e: TouchEvent) => {
     if (fired.current && e.cancelable) e.preventDefault();
+    // iPhone : Safari refuse toute vibration depuis un minuteur, mais lever le
+    // doigt compte comme un geste (jusqu'à iOS 26.4, voir utils/haptics.ts).
+    if (fired.current && !felt.current) triggerHaptic(20);
     cancel();
   }, [cancel]);
 

@@ -75,6 +75,7 @@ export function applyTheme(theme: ThemeSetting): ResolvedTheme {
   if (typeof document !== "undefined" && document.documentElement) {
     document.documentElement.setAttribute("data-theme", resolved);
     replaceThemeColorMeta(THEME_COLOR_META[resolved]);
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", resolved);
   }
   return resolved;
 }
@@ -119,12 +120,31 @@ export function refreshStatusBarColor(): void {
   replaceThemeColorMeta(meta.getAttribute("content") as string);
 }
 
+// Délai avant de croire un changement clair/sombre du système.
+export const SYSTEM_THEME_SETTLE_MS = 300;
+
 // N'a d'effet que lorsque le thème choisi est "system" : réapplique le
 // thème à chaque bascule clair/sombre du système d'exploitation.
+// iPhone : en quittant l'app, iOS la photographie en clair PUIS en sombre pour
+// le sélecteur d'apps, et la page reçoit ces deux faux changements, parfois
+// seulement au retour (éclair blanc). On ignore donc tout tant que l'app est
+// cachée, et on attend que la valeur soit stable avant de l'appliquer.
 export function watchSystemTheme(onChange: (theme: ResolvedTheme) => void): () => void {
   if (typeof window === "undefined" || !window.matchMedia) return () => {};
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
-  const handler = () => onChange(mq.matches ? "dark" : "light");
+  const current = (): ResolvedTheme => (mq.matches ? "dark" : "light");
+  let applied = current();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const handler = () => {
+    clearTimeout(timer);
+    if (document.visibilityState === "hidden") return;
+    timer = setTimeout(() => {
+      if (document.visibilityState === "hidden" || current() === applied) return;
+      applied = current();
+      onChange(applied);
+    }, SYSTEM_THEME_SETTLE_MS);
+  };
+  document.addEventListener("visibilitychange", handler);
   // addListener/removeListener : API dépréciée mais seule disponible sur le
   // vieux Safari (voir le commentaire d'origine) — non typée dans
   // lib.dom.d.ts moderne, d'où le cast.
@@ -136,6 +156,8 @@ export function watchSystemTheme(onChange: (theme: ResolvedTheme) => void): () =
   if (mq.addEventListener) mq.addEventListener("change", handler);
   else if (legacyMq.addListener) legacyMq.addListener(handler);
   return () => {
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", handler);
     if (mq.removeEventListener) mq.removeEventListener("change", handler);
     else if (legacyMq.removeListener) legacyMq.removeListener(handler);
   };

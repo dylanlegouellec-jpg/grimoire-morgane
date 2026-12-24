@@ -59,9 +59,23 @@ async function run(browser, name, device, isIphone) {
   await tap("sous-menu des réglages", ".ios-row:nth-child(1)", { fn: () => !!document.querySelector(".modal-back") });
   await tap("retour", ".modal-back", { fn: () => !document.querySelector(".modal-back") });
   await tap("fermer", ".modal-close", { fn: () => !document.querySelector(".modal-close") });
-  if (!isIphone) {
-    await tap("ouvrir une recette", ".recipe-card", { fn: () => !!document.querySelector(".modal-close") });
-  }
+  await tap("cœur d'une recette", ".recipe-card .fav-btn", { fn: () => !!document.querySelector(".recipe-card .fav-btn.active") && !document.querySelector(".modal-close") });
+  await tap("ouvrir une recette (photo)", ".recipe-card .illus-wrap", { fn: () => !!document.querySelector(".detail-scroll") });
+  await tap("fermer la fiche", ".detail-scroll .modal-close", { fn: () => !document.querySelector(".detail-scroll") });
+  await page.waitForTimeout(900); // la photo finit de revenir dans sa carte
+  await tap("ouvrir une recette (texte)", ".recipe-card .card-body", { fn: () => !!document.querySelector(".detail-scroll") });
+  await tap("fermer la fiche", ".detail-scroll .modal-close", { fn: () => !document.querySelector(".detail-scroll") });
+  await page.waitForTimeout(900);
+  // Appui long : le menu s'ouvre et reste ouvert une fois le doigt levé.
+  await page.evaluate(() => { window.__felt.length = 0; });
+  const card = await page.locator(".recipe-card:visible .card-body").first().boundingBox();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: card.x + 40, y: card.y + 40 }] });
+  await page.waitForTimeout(1100);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForTimeout(600);
+  const held = await page.evaluate(() => ({ menu: !!document.querySelector(".recipe-options-modal"), felt: window.__felt }));
+  check(held.menu && (isIphone || held.felt.length === 1), `${name} · maintenir une recette : menu ${held.menu ? "ouvert" : "FERMÉ"}, retour ${JSON.stringify(held.felt)}`);
   check(errors.length === 0, `${name} · aucune erreur JavaScript ${errors[0] || ""}`);
   await context.close();
 }

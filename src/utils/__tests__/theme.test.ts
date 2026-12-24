@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { applyTheme, overrideStatusBarColor, refreshStatusBarColor } from "../theme";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { applyTheme, overrideStatusBarColor, refreshStatusBarColor, watchSystemTheme, SYSTEM_THEME_SETTLE_MS } from "../theme";
 
 // applyTheme()/overrideStatusBarColor()/refreshStatusBarColor() garantissent
 // tous les trois qu'une seule balise <meta name="theme-color"> existe à la
@@ -127,5 +127,54 @@ describe("refreshStatusBarColor — réaffiche la couleur déjà déclarée", ()
   it("ne casse rien si la balise <meta name=\"theme-color\"> est absente", () => {
     document.head.innerHTML = "";
     expect(() => refreshStatusBarColor()).not.toThrow();
+  });
+});
+
+describe("watchSystemTheme — ignore les faux changements d'iOS au passage en arrière-plan", () => {
+  let dark = true;
+  let fire = () => {};
+  const setHidden = (hidden: boolean) => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue(hidden ? "hidden" : "visible");
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  const setSystem = (value: boolean) => { dark = value; fire(); };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    dark = true;
+    vi.stubGlobal("matchMedia", () => ({
+      get matches() { return dark; },
+      addEventListener: (_: string, fn: () => void) => { fire = fn; },
+      removeEventListener: () => { fire = () => {}; },
+    }));
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it("photo claire puis sombre, app cachée ou juste revenue : rien ne change", () => {
+    const onChange = vi.fn();
+    const stop = watchSystemTheme(onChange);
+    setHidden(true);
+    setSystem(false);
+    vi.advanceTimersByTime(1000);
+    setHidden(false);
+    vi.advanceTimersByTime(100);
+    setSystem(true);
+    vi.advanceTimersByTime(1000);
+    expect(onChange).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it("vrai changement du système, app ouverte ou pendant son absence : suivi", () => {
+    const onChange = vi.fn();
+    const stop = watchSystemTheme(onChange);
+    setSystem(false);
+    vi.advanceTimersByTime(SYSTEM_THEME_SETTLE_MS);
+    expect(onChange).toHaveBeenLastCalledWith("light");
+    setHidden(true);
+    setSystem(true);
+    setHidden(false);
+    vi.advanceTimersByTime(SYSTEM_THEME_SETTLE_MS);
+    expect(onChange).toHaveBeenLastCalledWith("dark");
+    expect(onChange).toHaveBeenCalledTimes(2);
+    stop();
   });
 });
